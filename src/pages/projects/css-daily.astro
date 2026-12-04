@@ -429,7 +429,7 @@ const nextLoop = [
         <p>
           When the agent proposed moving target images to R2, I set the rule: "we generally want to screenshot the
           actual challenge data rendered in browser via playwright. I don't like letting the AI generate an image from
-          scratch for something like this." A target always matches code that exists and scores correctly. That rule
+          scratch for something like this." A target always matches code that exists. That rule
           set the new pipeline's order: render and screenshot, upload to R2, then write the row to D1.
         </p>
       </div>
@@ -469,7 +469,7 @@ const nextLoop = [
   <Section id="players" heading="What players did with it">
     <div class="prose">
       <ul>
-        <li>Kevin Powell played it on his channel: <a href="https://www.youtube.com/watch?v=bwn1lIQUPLE" target="_blank" rel="noopener noreferrer">"Can I code up this UI in 10 minutes?"</a></li>
+        <li>Kevin Powell played it on YouTube: <a href="https://www.youtube.com/watch?v=bwn1lIQUPLE" target="_blank" rel="noopener noreferrer">"Can I code up this UI in 10 minutes?"</a></li>
         <li>Cassidy Williams speedran it the day after launch: <a href="https://www.youtube.com/watch?v=3Uct3cQ77Xo" target="_blank" rel="noopener noreferrer">"Speedrunning CSS on CSS Daily"</a>.</li>
         <li>Josh W. Comeau, Bramus and Tony Alicea replied to the launch. Tony's note about semantic HTML turned into prompt guidance.</li>
         <li>Mike Nikles wanted a Tailwind version to play with their team. It shipped ten days later.</li>
@@ -520,7 +520,7 @@ const nextLoop = [
       <ul>
         <li>See the official solution after submitting, ideally as a diff against your own attempt.</li>
         <li>Font sizes as CSS variables in CSS mode, the way colors already work, enforced by a check in the generator rather than just asked for in the prompt.</li>
-        <li>Color hints for Tailwind mode, derived from the target's own classes so they're always exactly right.</li>
+        <li>Color hints for Tailwind mode, derived from the target's own classes so they match it exactly.</li>
         <li>The scoring and "Keep Tweaking" fixes above.</li>
         <li>A Wordle-style emoji share grid, back in a clearer form after an earlier version confused people.</li>
       </ul>
