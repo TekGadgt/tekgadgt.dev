@@ -179,8 +179,8 @@ const nextLoop = [
       ))}
     </div>
     <p class="arc-note">
-      Two stories below: <a href="#loop">teaching the pipeline to check its own output</a>, and
-      <a href="#cloudflare">moving the whole thing onto Cloudflare</a>. Plans are kept separate, in
+      Two stories below: <a href="#loop">teaching the pipeline to check its own output</a>, and{' '}
+      <a href="#cloudflare">moving the whole thing onto Cloudflare</a>. Plans are kept separate, in{' '}
       <a href="#next">what I'm working on next</a>.
     </p>
   </Section>
@@ -204,7 +204,7 @@ const nextLoop = [
     <ol class="loop">
       {loop.map((node) => (
         <li class:list={['loop-node', node.question && 'loop-node--q']}>
-          <b>{node.step}</b>
+          <b>{node.step}</b>{' '}
           {node.text}
         </li>
       ))}
