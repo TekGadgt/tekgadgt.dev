@@ -28,15 +28,17 @@ const costDaily = [
 ];
 
 const costPerPuzzle = [
-  { period: 'Mar 5 – Apr 4', provider: 'Anthropic', spend: '$1.84', puzzles: '50', each: '3.7¢', day: '6¢' },
-  { period: 'Apr 5 – May 5', provider: 'Anthropic', spend: '$2.35', puzzles: '59', each: '4.0¢', day: '8¢' },
-  { period: 'May 6 – Jun 5', provider: 'Anthropic', spend: '$2.29', puzzles: '61', each: '3.8¢', day: '7¢' },
-  { period: 'Jun 6 – Jul 6', provider: 'Anthropic', spend: '$10.63', puzzles: '158', each: '6.7¢', day: '34¢' },
-  { period: 'Jul 7 – Aug 6', provider: 'Anthropic', spend: '$10.09', puzzles: '186', each: '5.4¢', day: '33¢' },
-  { period: 'Aug 7 – Aug 11', provider: 'Anthropic', spend: '$1.64', puzzles: '30', each: '5.5¢', day: '33¢' },
-  { period: 'Aug 12 – Aug 26', provider: 'OpenAI', spend: '$2.32', puzzles: '90', each: '2.6¢', day: '15¢' },
-  { period: 'Aug 27 – Sep 26', provider: 'OpenAI', spend: '$5.16', puzzles: '186', each: '2.8¢', day: '17¢' },
-  { period: 'Sep 27 – Oct 27', provider: 'OpenAI', spend: '$4.29', puzzles: '186', each: '2.3¢', day: '14¢' },
+  { period: 'Mar 5–31', provider: 'Anthropic', spend: '$1.53', puzzles: '42', each: '3.6¢', day: '6¢' },
+  { period: 'Apr', provider: 'Anthropic', spend: '$2.28', puzzles: '57', each: '4.0¢', day: '8¢' },
+  { period: 'May', provider: 'Anthropic', spend: '$2.32', puzzles: '61', each: '3.8¢', day: '7¢' },
+  { period: 'Jun', provider: 'Anthropic', spend: '$8.94', puzzles: '132', each: '6.8¢', day: '30¢' },
+  { period: 'Jul', provider: 'Anthropic', spend: '$9.40', puzzles: '186', each: '5.1¢', day: '30¢' },
+  { period: 'Aug 1–12', provider: 'Anthropic', spend: '$4.73', puzzles: '72', each: '6.6¢', day: '39¢' },
+  { period: 'Aug 13–31', provider: 'OpenAI', spend: '$3.14', puzzles: '114', each: '2.8¢', day: '17¢' },
+  { period: 'Sep', provider: 'OpenAI', spend: '$4.99', puzzles: '180', each: '2.8¢', day: '17¢' },
+  { period: 'Oct', provider: 'OpenAI', spend: '$4.93', puzzles: '186', each: '2.7¢', day: '16¢' },
+  { period: 'Nov', provider: 'OpenAI', spend: '$4.69', puzzles: '180', each: '2.6¢', day: '16¢' },
+  { period: 'Dec 1–3', provider: 'OpenAI', spend: '$0.46', puzzles: '18', each: '2.6¢', day: '15¢' },
 ];
 
 const calls = [
@@ -262,6 +264,7 @@ const nextLoop = [
         <li>Token costs only; no other billed features were used.</li>
         <li>The Claude baseline starts Jun 12, when CSS Daily moved to three difficulties per mode, so both sides cover the same workload. Earlier days (one puzzle per mode, about $0.07 a day) are excluded.</li>
         <li>GPT-5.6 Terra has been the default since Aug 12 with no override, so the whole OpenAI period ran on one model.</li>
+        <li>Averages are per day with a charge: 60 Claude days (the two outage days have none; their backfill was charged on Aug 1) and 112 OpenAI days.</li>
         <li>Both averages include one spike day (Claude: $1.14 on Aug 1; OpenAI: $0.32 on Nov 11). Leaving them out moves either average by less than a cent a day.</li>
         <li>Nov 13 has no OpenAI charge in the export.</li>
         <li>This compares cost only, not puzzle quality or retries per model.</li>
@@ -269,6 +272,7 @@ const nextLoop = [
     </details>
     <details class="fine-print">
       <summary>Every month since launch, per puzzle</summary>
+      <p>From the same exports, by the day each run was charged, through Dec 3.</p>
       <div class="table-wrap">
         <table class="data">
           <thead>
@@ -278,13 +282,14 @@ const nextLoop = [
             {costPerPuzzle.map((row) => (
               <tr><th scope="row">{row.period}</th><td>{row.provider}</td><td>{row.spend}</td><td>{row.puzzles}</td><td>{row.each}</td><td>{row.day}</td></tr>
             ))}
-            <tr><th scope="row">Oct 28 – Dec</th><td colspan="5"><Copy text="[Ryan: rows from the provider portals]" /></td></tr>
+            <tr class="total"><th scope="row">Total</th><td></td><td>$47.42</td><td>1,228</td><td>3.9¢</td><td></td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        June's jump is the browser check: rendering and retrying made each puzzle cost about 75% more, and the move to
-        three tiers a day multiplied the count.
+        June is when each puzzle started costing more (3.8¢ in May, 6.8¢ in June): the browser check started sending
+        oversized puzzles back for another try, and three tiers a day tripled the count. The credit outage's backfill
+        (Jul 30 – Aug 1) was charged on Aug 1, which lifts the early-August row.
       </p>
     </details>
   </Section>
@@ -706,6 +711,12 @@ const nextLoop = [
   .data tbody th {
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  .data .total th,
+  .data .total td {
+    font-weight: 600;
+    border-top: var(--border-width) solid var(--border);
   }
 
   .data tbody tr:last-child th,
