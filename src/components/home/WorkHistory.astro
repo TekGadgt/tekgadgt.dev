@@ -1,0 +1,122 @@
+---
+import Section from '../shared/Section.astro';
+import Copy from '../shared/Copy.astro';
+import { reader } from '../../lib/reader';
+
+const [experience, homepage] = await Promise.all([
+  reader.singletons.experience.read(),
+  reader.singletons.homepage.read(),
+]);
+const jobs = experience?.items ?? [];
+
+function formatDate(date: string | null | undefined): string {
+  if (!date) return 'Now';
+  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase();
+}
+---
+
+{jobs.length > 0 && (
+  <Section id="worked" heading="Where I've worked">
+    <ul class="rows">
+      {jobs.map((job) => (
+        <li class="row">
+          <div class="row-top">
+            <span class="row-title">{job.company}</span>
+            <span class="row-date">{formatDate(job.startDate)} – {formatDate(job.endDate)}</span>
+          </div>
+          <div class="row-role">{job.role}</div>
+          {job.impact.length > 0 && (
+            <ul class="row-impact">
+              {job.impact.map((line) => <li><Copy text={line} /></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+      {homepage?.beforeCode && (
+        <li class="row">
+          <div class="row-top">
+            <span class="row-title">Before code</span>
+            <span class="row-date">UNTIL 2019</span>
+          </div>
+          <p class="row-text"><Copy text={homepage.beforeCode} /></p>
+        </li>
+      )}
+    </ul>
+  </Section>
+)}
+
+<style>
+  .rows {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    padding: var(--row-pad-y) var(--row-pad-x);
+    border: var(--border-width) solid var(--border);
+    border-top: none;
+    background: var(--surface);
+  }
+
+  .row:first-child {
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-title {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+  }
+
+  .row-date {
+    font-family: var(--font-retro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .row-role {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .row-impact {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .row-impact li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.9688rem;
+  }
+
+  .row-impact li::before {
+    content: "\2192";
+    position: absolute;
+    left: 0;
+    font-weight: 600;
+    color: var(--accent-primary-text);
+  }
+
+  .row-text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--text-soft);
+  }
+</style>

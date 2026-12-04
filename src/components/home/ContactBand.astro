@@ -1,0 +1,69 @@
+---
+import { reader } from '../../lib/reader';
+
+const [homepage, footer] = await Promise.all([
+  reader.singletons.homepage.read(),
+  reader.singletons.footer.read(),
+]);
+---
+
+{homepage?.contactLine && (
+  <section class="contact" aria-label="Contact">
+    <div class="contact-inner">
+      <p class="contact-line">{homepage.contactLine}</p>
+      {footer?.email && <a class="contact-btn" href={`mailto:${footer.email}`}>{footer.email}</a>}
+    </div>
+  </section>
+)}
+
+<style>
+  .contact {
+    padding: 4rem 1.5rem;
+  }
+
+  .contact-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 1.5rem;
+    background: var(--accent-primary);
+    color: #121212;
+    border: var(--border-width) solid var(--border-on-accent);
+    box-shadow: var(--shadow);
+  }
+
+  .contact-line {
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    line-height: 1.2;
+    max-width: 32ch;
+  }
+
+  .contact-btn {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #121212;
+    text-decoration: none;
+    background: var(--surface-elevated);
+    border: var(--border-width) solid var(--border-on-accent);
+    box-shadow: 4px 4px 0 var(--border-on-accent);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .contact-btn:hover {
+    color: #121212;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--border-on-accent);
+  }
+
+  :global([data-theme="dark"]) .contact-btn {
+    background: #fffdf7;
+  }
+</style>

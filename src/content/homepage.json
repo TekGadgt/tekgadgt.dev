@@ -1,12 +1,265 @@
 {
-  "heroHeading": "Ryan McGovern",
-  "tagline": "Developer & Community Builder",
-  "bioText": "I build software and communities. Currently leading meetups, shipping side projects, and writing about the things I learn along the way.",
-  "primaryCtaLabel": "View Work",
-  "primaryCtaUrl": "/work",
-  "secondaryCtaLabel": "Book a Call",
-  "secondaryCtaUrl": "https://cal.com/tekgadgt",
+  "tagline": "Ryan McGovern · Shipping since 2019",
+  "heroHeading": "I build tools people actually use.",
+  "heroHighlight": "Lately, I build them with agents.",
+  "bioText": "[Ryan: hero intro, two or three sentences in your own words: where you've shipped, the climb from autocomplete to agents, and what you want next]",
+  "statusText": "Open to AI engineering roles · remote",
+  "heroLinks": [
+    {
+      "label": "Email",
+      "url": "mailto:ryan@tekgadgt.com"
+    },
+    {
+      "label": "Resume (PDF) [Ryan: PDF without the phone number]",
+      "url": ""
+    }
+  ],
+  "ctas": [
+    {
+      "label": "Read the CSS Daily story",
+      "url": "/projects/css-daily/",
+      "variant": "primary"
+    },
+    {
+      "label": "How I work with AI",
+      "url": "/ai/",
+      "variant": "secondary"
+    }
+  ],
   "heroImage": "/images/heroImage.jpg",
-  "availableForHire": true,
-  "metaDescription": "Ryan McGovern — developer and community builder. Projects, blog, and community work."
+  "receipts": [
+    {
+      "lead": "CSS Daily:",
+      "text": "a new AI-written puzzle every day since Mar 5",
+      "url": "/projects/css-daily/"
+    },
+    {
+      "lead": "92%",
+      "text": "fit their frame on the first try",
+      "url": "/projects/css-daily/#first-try"
+    },
+    {
+      "lead": "−55%",
+      "text": "daily generation cost after a measured model switch",
+      "url": "/projects/css-daily/#cost"
+    },
+    {
+      "lead": "",
+      "text": "Played on camera by Kevin Powell and Cassidy Williams",
+      "url": "https://www.youtube.com/watch?v=bwn1lIQUPLE"
+    },
+    {
+      "lead": "Zero to Agent:",
+      "text": "co-hosted for first-time builders",
+      "url": "https://www.meetup.com/aicollectivehr/"
+    }
+  ],
+  "climbKicker": "A lot of teams are somewhere on these stairs right now. Here's my way up, dated from my own commit history.",
+  "climb": [
+    {
+      "dates": "Aug 2025",
+      "title": "Prompt to app",
+      "body": "GitHub Spark generated a whole RuneScape stats dashboard in an afternoon.",
+      "linkLabel": "runescape-stats-dash",
+      "linkUrl": "https://github.com/TekGadgt/runescape-stats-dash"
+    },
+    {
+      "dates": "Nov 2025",
+      "title": "The agent opens the PR",
+      "body": "Copilot's coding agent started opening pull requests on my relic picker. Same month, Copilot agent mode on CodeTV's Web Dev Challenge.",
+      "linkLabel": "Agent PRs",
+      "linkUrl": "https://github.com/TekGadgt/leagues_relic_picker/pulls?q=is%3Apr"
+    },
+    {
+      "dates": "Jan – Mar 2026",
+      "title": "Spec before code",
+      "body": "Moved to Claude Code and started writing the design spec and the plan before any code. 85 of them by October, across 13 repos.",
+      "linkLabel": "Example specs",
+      "linkUrl": "https://github.com/TekGadgt/tekgadgt.dev/tree/main/docs/superpowers"
+    },
+    {
+      "dates": "Mar – Jun 2026",
+      "title": "AI in production, checked against reality",
+      "body": "CSS Daily: an AI writes a new puzzle every morning. Since June each one is rendered in a real browser and measured before it ships. If it doesn't fit, the real numbers go back to the model.",
+      "linkLabel": "CSS Daily story",
+      "linkUrl": "/projects/css-daily/"
+    },
+    {
+      "dates": "Jul 2026",
+      "title": "Spend tokens on purpose",
+      "body": "[Ryan: keep, replace or drop this level. The job pipeline that showed it is inactive, and its replacement waits on the Sesh/T3 choice]",
+      "linkLabel": "",
+      "linkUrl": ""
+    },
+    {
+      "dates": "Aug – Sep 2026",
+      "title": "Agents get their own keys, and limits",
+      "body": "My agent ran as its own service user, with no sudo, on a separate server. Since Sep 1 it has its own GitHub account and org, with a key scoped to its own user: it can publish to the org, but it can't push to my repos.",
+      "linkLabel": "What it can reach",
+      "linkUrl": "/ai/"
+    },
+    {
+      "dates": "Nov 2026",
+      "title": "Let production logs decide",
+      "body": "Moved CSS Daily to Cloudflare Workers, D1 and R2 on the free plan. When the logs showed one endpoint using 7–13 ms of CPU against a 10 ms limit, I took out the framework adapter and wrote a 4.6 KB Worker instead.",
+      "linkLabel": "The Cloudflare move",
+      "linkUrl": "/projects/css-daily/#cloudflare"
+    }
+  ],
+  "climbNext": {
+    "title": "Do this with a team",
+    "body": "Everything below I did on my own projects. The next level is doing it alongside other people, on a product with customers. That's the job I'm looking for.",
+    "linkLabel": "Talk to me →",
+    "linkUrl": "mailto:ryan@tekgadgt.com"
+  },
+  "pillars": [
+    {
+      "verb": "Ship it",
+      "color": "primary",
+      "body": "I put AI where it does real work, then check the result against reality instead of trusting what the model says it made.",
+      "chips": [
+        {
+          "label": "Daily since Mar 5",
+          "url": "/projects/css-daily/"
+        },
+        {
+          "label": "92% first try",
+          "url": "/projects/css-daily/#first-try"
+        }
+      ]
+    },
+    {
+      "verb": "Let people break it",
+      "color": "secondary",
+      "body": "Ship early, say so when it breaks, fix what people report. CSS Daily got a Tailwind mode ten days after someone asked for one to use with their team.",
+      "chips": [
+        {
+          "label": "Asked Mar 7 · shipped Mar 17",
+          "url": ""
+        },
+        {
+          "label": "Outage fixed same day",
+          "url": "/projects/css-daily/"
+        }
+      ]
+    },
+    {
+      "verb": "Help somebody else build",
+      "color": "tertiary",
+      "body": "Build nights for people who'd never opened a terminal, an AI-free HTML day, and Trader Interactive's first internal learning day, with ~500 attendees.",
+      "chips": [
+        {
+          "label": "Day of Learning · ~500",
+          "url": ""
+        },
+        {
+          "label": "Rooms I run",
+          "url": "#rooms"
+        }
+      ]
+    }
+  ],
+  "longReads": [
+    {
+      "eyebrow": "Case study",
+      "title": "CSS Daily: \"what if we could do this every day?\"",
+      "body": "Wordle, but for CSS, with a new puzzle written by an AI every morning. How the pipeline learned to measure its own output, a model switch that cut daily cost by about 55%, and moving the whole thing onto Cloudflare's free plan.",
+      "url": "/projects/css-daily/",
+      "tags": [
+        "Live",
+        "Playwright",
+        "Cloudflare Workers",
+        "D1 + R2"
+      ],
+      "featured": true
+    },
+    {
+      "eyebrow": "How I work",
+      "title": "AI can act, but I remain accountable.",
+      "body": "The rules I chose for my agents, a map of exactly what they can reach, and the stuff I haven't figured out yet.",
+      "url": "/ai/",
+      "tags": [
+        "Agents",
+        "Accountability",
+        "Open problems"
+      ],
+      "featured": false
+    }
+  ],
+  "beforeCode": "Phone repair, retail (briefly a store manager), then tech support at a web host. I got into this by taking things apart.",
+  "alsoBuilt": [
+    {
+      "name": "Iris",
+      "body": "Whiteboard photo to Markdown checklist, in Obsidian. If the model guesses at structure, you see a footnote saying why. If it can't read something, it goes in an \"unparsed\" list instead of being made up.",
+      "url": "https://github.com/TekGadgt/Iris",
+      "tags": [
+        "v1.0.2",
+        "Vision",
+        "43 tests"
+      ]
+    },
+    {
+      "name": "Leagues relic picker",
+      "body": "Turns a game's 128×96 region grid into a real vector map. Coastlines get smoothed; shared borders stay straight so neighboring regions still fit together.",
+      "url": "https://relics.runetools.lol",
+      "tags": [
+        "Live",
+        "Maps from data"
+      ]
+    },
+    {
+      "name": "Agent lab",
+      "body": "YOLOharness and yfere: where I try letting agents do more, and write down what's still broken.",
+      "url": "https://github.com/TekGadgt-Org",
+      "tags": [
+        "Experiments",
+        "Sandboxing"
+      ]
+    },
+    {
+      "name": "A shooter on a hologram",
+      "body": "Multiplayer Three.js FPS with server-side hit checks, ported to a Looking Glass holographic display for HR DevFest.",
+      "url": "https://web-fps-game.onrender.com/",
+      "tags": [
+        "Demo",
+        "Three.js",
+        "WebXR"
+      ]
+    }
+  ],
+  "roomsKicker": "\"Bring a project or just bring yourself.\"",
+  "rooms": [
+    {
+      "name": "Late Night Builders",
+      "role": "Organizer · since Feb 2024",
+      "body": "Monthly evening hangout for builders in Virginia Beach. No agenda, no talks. Anywhere from a handful of people to 25.",
+      "url": "https://www.meetup.com/757dev/"
+    },
+    {
+      "name": "Code & Coffee",
+      "role": "Co-host · since May 2026",
+      "body": "A coffee-shop meetup that moves around Hampton Roads. Bring the thing you're stuck on.",
+      "url": "https://www.meetup.com/757dev/"
+    },
+    {
+      "name": "Zero to Agent",
+      "role": "Co-host · Apr 2026",
+      "body": "A build night for people who had never opened a terminal, part of Vercel's v0 build week.",
+      "url": "https://www.meetup.com/aicollectivehr/"
+    },
+    {
+      "name": "HTML Day Hampton Roads",
+      "role": "Co-organizer · Aug 2026",
+      "body": "Everyone wrote HTML by hand, AI-free on purpose. About 50 people over the day, by our estimate.",
+      "url": "/blog/html-day-2026/"
+    },
+    {
+      "name": "Hacktoberfest Hack Day",
+      "role": "Co-host · Oct 2026",
+      "body": "A day of building with open-source AI and open-weight models.",
+      "url": "https://events.mlh.com/events/14937-hacktoberfest-hack-day-hampton-x-revolutionva"
+    }
+  ],
+  "contactLine": "Hiring for AI engineering on a remote team? I'd love to hear about it.",
+  "metaDescription": "Ryan McGovern builds tools people actually use, lately with agents. The CSS Daily case study, how he works with AI, and where he's worked."
 }

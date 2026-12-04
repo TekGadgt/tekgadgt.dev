@@ -62,19 +62,130 @@ export default config({
       path: 'src/content/homepage',
       format: { data: 'json' },
       schema: {
-        heroHeading: fields.text({ label: 'Hero Heading' }),
-        tagline: fields.text({ label: 'Tagline' }),
-        bioText: fields.text({ label: 'Bio Text', multiline: true }),
-        primaryCtaLabel: fields.text({ label: 'Primary CTA Label' }),
-        primaryCtaUrl: fields.text({ label: 'Primary CTA URL' }),
-        secondaryCtaLabel: fields.text({ label: 'Secondary CTA Label' }),
-        secondaryCtaUrl: fields.text({ label: 'Secondary CTA URL' }),
+        tagline: fields.text({ label: 'Eyebrow', description: 'Small line above the headline.' }),
+        heroHeading: fields.text({ label: 'Headline' }),
+        heroHighlight: fields.text({ label: 'Headline highlight', description: 'Second sentence, highlighted.' }),
+        bioText: fields.text({ label: 'Intro', multiline: true }),
+        statusText: fields.text({ label: 'Status badge', description: 'Leave empty to hide.' }),
+        heroLinks: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            url: fields.text({ label: 'URL' }),
+          }),
+          { label: 'Hero text links', itemLabel: (props) => props.fields.label.value || 'New link' }
+        ),
+        ctas: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            url: fields.text({ label: 'URL', validation: { isRequired: true } }),
+            variant: fields.select({
+              label: 'Style',
+              options: [
+                { label: 'Primary (yellow)', value: 'primary' },
+                { label: 'Secondary (blue)', value: 'secondary' },
+              ],
+              defaultValue: 'primary',
+            }),
+          }),
+          { label: 'Hero buttons', itemLabel: (props) => props.fields.label.value || 'New button' }
+        ),
         heroImage: fields.image({
           label: 'Hero Photo',
           directory: 'public/images',
           publicPath: '/images/',
         }),
-        availableForHire: fields.checkbox({ label: 'Available for Hire', defaultValue: false }),
+        receipts: fields.array(
+          fields.object({
+            lead: fields.text({ label: 'Bold lead', description: 'Optional; shown in bold before the text.' }),
+            text: fields.text({ label: 'Text', validation: { isRequired: true } }),
+            url: fields.text({ label: 'URL' }),
+          }),
+          { label: 'Receipts strip', itemLabel: (props) => `${props.fields.lead.value} ${props.fields.text.value}`.trim() || 'New receipt' }
+        ),
+        climbKicker: fields.text({ label: 'Climb intro', multiline: true }),
+        climb: fields.array(
+          fields.object({
+            dates: fields.text({ label: 'Dates', validation: { isRequired: true } }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            linkLabel: fields.text({ label: 'Link label' }),
+            linkUrl: fields.text({ label: 'Link URL' }),
+          }),
+          {
+            label: 'Climb levels (first = LV 1)',
+            itemLabel: (props) => `${props.fields.dates.value}: ${props.fields.title.value}`,
+          }
+        ),
+        climbNext: fields.object(
+          {
+            title: fields.text({ label: 'Title' }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            linkLabel: fields.text({ label: 'Link label' }),
+            linkUrl: fields.text({ label: 'Link URL' }),
+          },
+          { label: 'Climb: next level' }
+        ),
+        pillars: fields.array(
+          fields.object({
+            verb: fields.text({ label: 'Verb', validation: { isRequired: true } }),
+            color: fields.select({
+              label: 'Color',
+              options: [
+                { label: 'Yellow', value: 'primary' },
+                { label: 'Blue', value: 'secondary' },
+                { label: 'Pink', value: 'tertiary' },
+              ],
+              defaultValue: 'primary',
+            }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            chips: fields.array(
+              fields.object({
+                label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+                url: fields.text({ label: 'URL' }),
+              }),
+              { label: 'Proof chips', itemLabel: (props) => props.fields.label.value || 'New chip' }
+            ),
+          }),
+          { label: "What I'd bring", itemLabel: (props) => props.fields.verb.value || 'New pillar' }
+        ),
+        longReads: fields.array(
+          fields.object({
+            eyebrow: fields.text({ label: 'Eyebrow' }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            url: fields.text({ label: 'URL', validation: { isRequired: true } }),
+            tags: fields.array(fields.text({ label: 'Tag' }), {
+              label: 'Tags',
+              itemLabel: (props) => props.value || 'New tag',
+            }),
+            featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
+          }),
+          { label: 'Read the long version', itemLabel: (props) => props.fields.title.value || 'New card' }
+        ),
+        beforeCode: fields.text({ label: 'Before code (work history footnote)', multiline: true }),
+        alsoBuilt: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            body: fields.text({ label: 'What it proves', multiline: true }),
+            url: fields.text({ label: 'URL' }),
+            tags: fields.array(fields.text({ label: 'Tag' }), {
+              label: 'Tags (first is highlighted)',
+              itemLabel: (props) => props.value || 'New tag',
+            }),
+          }),
+          { label: 'Also built', itemLabel: (props) => props.fields.name.value || 'New project' }
+        ),
+        roomsKicker: fields.text({ label: 'Rooms intro' }),
+        rooms: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            role: fields.text({ label: 'Role and dates', description: 'e.g. Organizer · since Feb 2024' }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            url: fields.text({ label: 'URL' }),
+          }),
+          { label: 'Rooms I run', itemLabel: (props) => props.fields.name.value || 'New room' }
+        ),
+        contactLine: fields.text({ label: 'Closing line' }),
         metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
       },
     }),

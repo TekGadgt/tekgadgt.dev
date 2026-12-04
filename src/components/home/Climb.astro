@@ -1,0 +1,160 @@
+---
+import Section from '../shared/Section.astro';
+import Copy from '../shared/Copy.astro';
+import Chip from '../shared/Chip.astro';
+import { reader } from '../../lib/reader';
+
+const homepage = await reader.singletons.homepage.read();
+const levels = homepage?.climb ?? [];
+const next = homepage?.climbNext;
+// Highest step first; each step sits one indent further right than the one below it
+const steps = levels.length;
+---
+
+{levels.length > 0 && (
+  <Section id="climb" heading="The climb" kicker={homepage?.climbKicker}>
+    <ol class="climb" style={`--steps: ${steps}`}>
+      {next?.title && (
+        <li class="step step--next" style={`--i: ${steps}`}>
+          <div class="step-lv" aria-hidden="true"><small>NEXT</small><b>?</b></div>
+          <div class="step-body">
+            <div class="step-date">YOUR TEAM</div>
+            <h3 class="step-title">{next.title}</h3>
+            {next.body && <p class="step-text"><Copy text={next.body} /></p>}
+            {next.linkUrl && next.linkLabel && <Chip label={next.linkLabel} href={next.linkUrl} variant="primary" />}
+          </div>
+        </li>
+      )}
+      {levels.map((level, index) => ({ level, number: index + 1 })).reverse().map(({ level, number }) => (
+        <li class:list={['step', number <= 3 && `step--lv${number}`]} style={`--i: ${number - 1}`}>
+          <div class="step-lv" aria-hidden="true"><small>LV</small><b>{number}</b></div>
+          <div class="step-body">
+            <div class="step-date">
+              <span class="visually-hidden">Level {number}, </span>{level.dates}
+            </div>
+            <h3 class="step-title">{level.title}</h3>
+            {level.body && <p class="step-text"><Copy text={level.body} /></p>}
+            {level.linkUrl && level.linkLabel && <Chip label={level.linkLabel} href={level.linkUrl} />}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="climb-foot">Read bottom to top. Each level links to the work.</p>
+  </Section>
+)}
+
+<style>
+  .climb {
+    --indent: min(5%, 3rem);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 4.75rem 1fr;
+    margin-left: calc(var(--i) * var(--indent));
+    width: calc(100% - var(--steps) * var(--indent));
+  }
+
+  .step-lv {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0.25rem;
+    font-family: var(--font-retro);
+    text-align: center;
+    color: #121212;
+    background: var(--accent-primary);
+    border: var(--border-width) solid var(--border);
+    border-right: none;
+  }
+
+  .step-lv b {
+    font-size: 1.6rem;
+    line-height: 1;
+    font-weight: 400;
+  }
+
+  .step-lv small {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .step--lv1 .step-lv { background: var(--muted); color: var(--text); }
+  .step--lv2 .step-lv { background: #ffe680; }
+  .step--lv3 .step-lv { background: #ffdd33; }
+
+  :global([data-theme="dark"]) .step--lv1 .step-lv { background: #6a6352; color: #F5F1E8; }
+  :global([data-theme="dark"]) .step--lv2 .step-lv { background: #b89a00; }
+  :global([data-theme="dark"]) .step--lv3 .step-lv { background: #d9b500; }
+
+  .step-body {
+    min-width: 0;
+    padding: 0.9rem 1.1rem 1rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .step-date {
+    font-family: var(--font-retro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .step-title {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+
+  .step-text {
+    font-size: 0.9688rem;
+    margin: 0.25rem 0 0.75rem;
+    max-width: 62ch;
+  }
+
+  .step--next .step-lv {
+    background: var(--surface);
+    color: var(--text);
+    border-style: dashed;
+    border-right: none;
+  }
+
+  .step--next .step-body {
+    border-style: dashed;
+    background: var(--surface);
+    box-shadow: none;
+  }
+
+  .climb-foot {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
+    margin-top: 1.25rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .step {
+      margin-left: 0;
+      width: 100%;
+      grid-template-columns: 3.5rem 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import Section from '../shared/Section.astro';
+import Copy from '../shared/Copy.astro';
+import { reader } from '../../lib/reader';
+import { externalLinkProps } from '../../lib/links';
+
+const homepage = await reader.singletons.homepage.read();
+const rooms = homepage?.rooms ?? [];
+---
+
+{rooms.length > 0 && (
+  <Section id="rooms" heading="Rooms I run" kicker={homepage?.roomsKicker}>
+    <ul class="rows">
+      {rooms.map((room) => (
+        <li class="row">
+          <div class="row-top">
+            {room.url ? (
+              <a class="row-title" href={room.url} {...externalLinkProps(room.url)}>{room.name}</a>
+            ) : (
+              <span class="row-title">{room.name}</span>
+            )}
+            {room.role && <span class="row-meta">{room.role}</span>}
+          </div>
+          {room.body && <p class="row-text"><Copy text={room.body} /></p>}
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}
+
+<style>
+  .rows {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    padding: var(--row-pad-y) var(--row-pad-x);
+    border: var(--border-width) solid var(--border);
+    border-top: none;
+    background: var(--surface);
+  }
+
+  .row:first-child {
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-title {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    color: var(--text);
+  }
+
+  a.row-title {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  a.row-title:hover {
+    color: var(--link-hover);
+  }
+
+  .row-meta {
+    font-family: var(--font-retro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .row-text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--text-soft);
+  }
+</style>

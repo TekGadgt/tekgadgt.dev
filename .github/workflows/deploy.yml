@@ -34,6 +34,11 @@ jobs:
 
       - run: pnpm test
 
+      # Previews show `[Ryan: …]` placeholders on purpose; production never does
+      - name: Check no placeholders remain
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/check-placeholders.mjs
+
       # PUBLIC_ vars are inlined at build time; the server-only Keystatic
       # values are Worker secrets (wrangler secret put), read at runtime
       - name: Build

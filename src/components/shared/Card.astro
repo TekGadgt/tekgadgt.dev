@@ -1,0 +1,138 @@
+---
+// A neobrutalist card. With `href` the whole card is a link and gets the folded corner.
+import { externalLinkProps } from '../../lib/links';
+
+interface Props {
+  href?: string | null;
+  eyebrow?: string | null;
+  title?: string | null;
+  featured?: boolean;
+  size?: 'default' | 'feature';
+}
+
+const { href, eyebrow, title, featured = false, size = 'default' } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const linkProps = href ? { href, ...externalLinkProps(href) } : {};
+---
+
+<Tag class:list={['card', `card--${size}`, href && 'card--link']} {...linkProps}>
+  {featured && <span class="card-featured">FEATURED</span>}
+  {eyebrow && <span class="card-eyebrow">{eyebrow}</span>}
+  {title && <h3 class="card-title">{title}</h3>}
+  <slot />
+  {href && <span class="card-hint" aria-hidden="true">{href.startsWith('http') ? '↗' : '→'}</span>}
+</Tag>
+
+<style>
+  .card {
+    position: relative;
+    display: block;
+    padding: 1.25rem 1.25rem 1.5rem;
+    color: var(--text);
+    text-decoration: none;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .card--feature {
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  .card--link {
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .card--link:hover {
+    color: var(--text);
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .card--link:active {
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    box-shadow: none;
+  }
+
+  .card--link:focus-visible {
+    outline: var(--border-width) solid var(--accent-secondary);
+    outline-offset: 2px;
+  }
+
+  .card--link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 2.6rem 2.6rem;
+    border-color: transparent transparent #1a5fd4 transparent;
+    pointer-events: none;
+  }
+
+  .card--link:visited::after {
+    border-bottom-color: #7B2D8E;
+  }
+
+  .card-hint {
+    position: absolute;
+    right: 0.35rem;
+    bottom: 0.3rem;
+    z-index: 1;
+    font-size: 0.8rem;
+    line-height: 1;
+    color: #fff;
+  }
+
+  .card-featured {
+    position: absolute;
+    top: 0;
+    right: 12px;
+    transform: translateY(-55%);
+    z-index: 3;
+    pointer-events: none;
+    font-family: var(--font-retro);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 0.32rem 0.62rem;
+    color: #121212;
+    background: var(--accent-primary);
+    border: 2px solid var(--border-on-accent);
+    box-shadow: 2px 2px 0 var(--border-on-accent);
+    outline: 3px solid var(--bg);
+  }
+
+  .card-eyebrow {
+    display: block;
+    font-family: var(--font-retro);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    line-height: 1.15;
+    margin: 0 0 0.6rem;
+  }
+
+  .card--feature .card-title {
+    font-size: 1.5rem;
+  }
+
+  .card :global(.card-text) {
+    font-size: 0.9375rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .card :global(.card-tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

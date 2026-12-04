@@ -1,0 +1,103 @@
+---
+import { reader } from '../../lib/reader';
+import { externalLinkProps } from '../../lib/links';
+
+const homepage = await reader.singletons.homepage.read();
+const receipts = homepage?.receipts ?? [];
+---
+
+{receipts.length > 0 && (
+  <section class="receipts" aria-label="Receipts">
+    <div class="receipts-inner">
+      <span class="receipts-label">RECEIPTS</span>
+      <ul class="receipts-list">
+        {receipts.map((item) => {
+          const content = (
+            <Fragment>
+              {item.lead && <strong>{item.lead}</strong>}{item.lead && ' '}{item.text}
+            </Fragment>
+          );
+          return (
+            <li class="receipts-item">
+              {item.url ? (
+                <a href={item.url} class="receipts-link" {...externalLinkProps(item.url)}>{content}</a>
+              ) : (
+                <span class="receipts-text">{content}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .receipts {
+    background-color: var(--surface-subtle);
+    border-top: var(--border-width) solid var(--border);
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  .receipts-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+  }
+
+  .receipts-label {
+    font-family: var(--font-retro);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  .receipts-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0;
+    list-style: none;
+  }
+
+  .receipts-item {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .receipts-item + .receipts-item::before {
+    content: '/';
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.4;
+    padding: 0 0.6rem;
+  }
+
+  .receipts-link,
+  .receipts-text {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+
+  .receipts-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .receipts-link:hover {
+    color: var(--link-hover);
+  }
+
+  .receipts-link strong,
+  .receipts-text strong {
+    font-weight: 600;
+  }
+</style>

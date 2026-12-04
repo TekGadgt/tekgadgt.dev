@@ -1,0 +1,41 @@
+---
+import Section from '../shared/Section.astro';
+import Card from '../shared/Card.astro';
+import Chip from '../shared/Chip.astro';
+import Copy from '../shared/Copy.astro';
+import { reader } from '../../lib/reader';
+
+const homepage = await reader.singletons.homepage.read();
+const reads = homepage?.longReads ?? [];
+---
+
+{reads.length > 0 && (
+  <Section id="long-reads" heading="Read the long version">
+    <div class="long-reads">
+      {reads.map((read) => (
+        <Card href={read.url} eyebrow={read.eyebrow} title={read.title} featured={read.featured} size="feature">
+          {read.body && <p class="card-text"><Copy text={read.body} /></p>}
+          {read.tags.length > 0 && (
+            <div class="card-tags">
+              {read.tags.map((tag) => <Chip label={tag} variant={tag === 'Live' ? 'success' : 'default'} />)}
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
+  </Section>
+)}
+
+<style>
+  .long-reads {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .long-reads {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

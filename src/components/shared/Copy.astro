@@ -1,0 +1,25 @@
+---
+// Renders a content string, showing any "Ryan:" gaps (see lib/placeholders) as visible placeholders.
+import { splitPlaceholders } from '../../lib/placeholders';
+
+interface Props {
+  text?: string | null;
+}
+
+const segments = splitPlaceholders(Astro.props.text ?? '');
+---
+
+{segments.map((segment) =>
+  segment.placeholder ? <span class="placeholder">{segment.text}</span> : segment.text
+)}
+
+<style>
+  .placeholder {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--placeholder-bg);
+    color: var(--text);
+    border: 1px dashed var(--border-divider);
+    padding: 0 0.3em;
+  }
+</style>

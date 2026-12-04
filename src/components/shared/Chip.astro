@@ -1,13 +1,20 @@
 ---
+import { externalLinkProps } from '../../lib/links';
+
 interface Props {
   label: string;
   variant?: 'default' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'danger';
+  href?: string | null;
 }
 
-const { label, variant = 'default' } = Astro.props;
+const { label, variant = 'default', href } = Astro.props;
 ---
 
-<span class:list={['chip', `chip--${variant}`]}>{label}</span>
+{href ? (
+  <a href={href} class:list={['chip', 'chip--link', `chip--${variant}`]} {...externalLinkProps(href)}>{label}</a>
+) : (
+  <span class:list={['chip', `chip--${variant}`]}>{label}</span>
+)}
 
 <style>
   .chip {
@@ -26,6 +33,23 @@ const { label, variant = 'default' } = Astro.props;
     line-height: 1;
     white-space: nowrap;
     box-shadow: 2px 2px 0 var(--chip-border);
+  }
+
+  .chip--link {
+    text-decoration: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+
+  .chip--link:hover {
+    color: var(--chip-featured-fg);
+    background: var(--accent-primary);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--chip-border);
+  }
+
+  .chip--link:focus-visible {
+    outline: var(--border-width) solid var(--accent-secondary);
+    outline-offset: 2px;
   }
 
   .chip--primary {

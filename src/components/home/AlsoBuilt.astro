@@ -1,0 +1,48 @@
+---
+import Section from '../shared/Section.astro';
+import Card from '../shared/Card.astro';
+import Chip from '../shared/Chip.astro';
+import Copy from '../shared/Copy.astro';
+import { reader } from '../../lib/reader';
+
+const homepage = await reader.singletons.homepage.read();
+const projects = homepage?.alsoBuilt ?? [];
+---
+
+{projects.length > 0 && (
+  <Section id="also-built" heading="Also built">
+    <div class="also-built">
+      {projects.map((project) => (
+        <Card href={project.url || null} title={project.name}>
+          {project.body && <p class="card-text"><Copy text={project.body} /></p>}
+          {project.tags.length > 0 && (
+            <div class="card-tags">
+              {project.tags.map((tag, index) => <Chip label={tag} variant={index === 0 ? 'success' : 'default'} />)}
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
+    <p class="also-built-more"><a href="/projects/">Everything else I've built →</a></p>
+  </Section>
+)}
+
+<style>
+  .also-built {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .also-built {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .also-built-more {
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+</style>

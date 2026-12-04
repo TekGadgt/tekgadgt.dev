@@ -71,6 +71,12 @@
   /* Row padding (standardized) */
   --row-pad-y: 1rem;
   --row-pad-x: 1.25rem;
+
+  /* Secondary text (dates, kickers, meta) */
+  --text-soft: #4a463f;
+
+  /* Unfilled `[Ryan: …]` placeholders (previews only) */
+  --placeholder-bg: #ffe0ec;
 }
 
 [data-theme="dark"] {
@@ -108,4 +114,7 @@
   --surface-subtle: #353535;
   --link: var(--accent-secondary);
   --link-hover: var(--accent-primary);
+
+  --text-soft: #c9c2b3;
+  --placeholder-bg: #5a2a3c;
 }

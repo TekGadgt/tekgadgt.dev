@@ -1,0 +1,57 @@
+---
+import Section from '../shared/Section.astro';
+import Card from '../shared/Card.astro';
+import Chip from '../shared/Chip.astro';
+import Copy from '../shared/Copy.astro';
+import { reader } from '../../lib/reader';
+
+const homepage = await reader.singletons.homepage.read();
+const pillars = homepage?.pillars ?? [];
+---
+
+{pillars.length > 0 && (
+  <Section id="bring" heading="What I'd bring">
+    <div class="pillars">
+      {pillars.map((pillar) => (
+        <Card>
+          <span class:list={['pillar-verb', `pillar-verb--${pillar.color}`]}>{pillar.verb}</span>
+          {pillar.body && <p class="card-text"><Copy text={pillar.body} /></p>}
+          {pillar.chips.length > 0 && (
+            <div class="card-tags">
+              {pillar.chips.map((chip) => <Chip label={chip.label} href={chip.url || null} />)}
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
+  </Section>
+)}
+
+<style>
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pillar-verb {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-retro);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: #121212;
+    border: 2px solid var(--border-on-accent);
+  }
+
+  .pillar-verb--primary { background: var(--accent-primary); }
+  .pillar-verb--secondary { background: var(--accent-secondary); }
+  .pillar-verb--tertiary { background: var(--accent-tertiary); }
+</style>

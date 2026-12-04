@@ -1,0 +1,54 @@
+---
+interface Props {
+  id: string;
+  heading: string;
+  kicker?: string | null;
+}
+
+const { id, heading, kicker } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-heading" id={`${id}-heading`}>{heading}</h2>
+      {kicker && <p class="section-kicker">{kicker}</p>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding: 4rem 1.5rem 0;
+    scroll-margin-top: 5rem;
+  }
+
+  .section-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 1.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: var(--border-width) solid var(--border-divider);
+  }
+
+  .section-heading {
+    font-size: clamp(1.5rem, 3.4vw, 1.9rem);
+    letter-spacing: -0.02em;
+  }
+
+  .section-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-soft);
+    max-width: 46ch;
+  }
+</style>

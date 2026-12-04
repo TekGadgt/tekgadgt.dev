@@ -1,7 +1,14 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
-import CredibilityStrip from '../components/home/CredibilityStrip.astro';
+import Receipts from '../components/home/Receipts.astro';
+import Climb from '../components/home/Climb.astro';
+import Pillars from '../components/home/Pillars.astro';
+import LongReads from '../components/home/LongReads.astro';
+import WorkHistory from '../components/home/WorkHistory.astro';
+import AlsoBuilt from '../components/home/AlsoBuilt.astro';
+import Rooms from '../components/home/Rooms.astro';
+import ContactBand from '../components/home/ContactBand.astro';
 import { reader } from '../lib/reader';
 
 const homepage = await reader.singletons.homepage.read();
@@ -9,5 +16,12 @@ const homepage = await reader.singletons.homepage.read();
 
 <BaseLayout title="Ryan McGovern" description={homepage?.metaDescription ?? undefined}>
   <Hero />
-  <CredibilityStrip />
+  <Receipts />
+  <Climb />
+  <Pillars />
+  <LongReads />
+  <WorkHistory />
+  <AlsoBuilt />
+  <Rooms />
+  <ContactBand />
 </BaseLayout>
