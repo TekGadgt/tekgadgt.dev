@@ -453,6 +453,17 @@ const nextLoop = [
           working on it. It still spikes on cold isolates, so Paid stays on the plan for when the margin matters.
         </p>
       </div>
+      <div class="call">
+        <span class="call-when">I caught</span>
+        <h3 class="call-title">A session secret that would have been public (PR #32)</h3>
+        <p>
+          The agent's sign-in setup said to run <code>wrangler secret put BETTER_AUTH_SECRET</code> and paste{' '}
+          <code>openssl rand -base64 32</code>, and implied one secret for local and production. I pushed back: "I don't
+          think that's how that works, pretty sure it'll just upload the string." It would have. The key that signs
+          every login session would have been a string from the repo's public docs, so anyone could forge a session.
+          The fix: separate secrets, with production's piped straight into Wrangler so nobody copies it by hand.
+        </p>
+      </div>
     </div>
   </Section>
 
