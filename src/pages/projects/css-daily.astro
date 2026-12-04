@@ -457,12 +457,10 @@ const nextLoop = [
         <span class="call-when">I caught</span>
         <h3 class="call-title">A session secret that would have been public (PR #32)</h3>
         <p>
-          The agent's sign-in setup said to run <code>wrangler secret put BETTER_AUTH_SECRET</code> and paste{' '}
-          <code>openssl rand -base64 32</code>, and implied one secret for local and production. I pushed back: "I don't
-          think that's how that works, pretty sure it'll just upload the string." It would have. The key that signs
-          every login session would have been the literal text <code>openssl rand -base64 32</code>, not its output,
-          and that command is written in the repo's public docs, so anyone could forge a session.
-          The fix: separate secrets, with production's piped straight into Wrangler so nobody copies it by hand.
+          The setup said to paste <code>openssl rand -base64 32</code> into <code>wrangler secret put</code>. I
+          pushed back: that stores the command, not its output. Every login session would have been signed with a
+          string printed in the repo's public docs. Now production's secret is piped straight into Wrangler, and local
+          gets its own.
         </p>
       </div>
     </div>
