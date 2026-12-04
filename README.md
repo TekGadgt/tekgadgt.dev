@@ -8,7 +8,7 @@ Personal portfolio and developer site for Ryan McGovern. Built with Astro and ma
 - [Keystatic](https://keystatic.com) — content management (GitHub storage mode)
 - [Markdoc](https://markdoc.dev) — content authoring format
 - [React](https://react.dev) — interactive components
-- [Netlify](https://netlify.com) — hosting and deployment
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/) — hosting (static assets, plus a Worker for Keystatic's routes)
 
 ## Pages
 
@@ -52,6 +52,17 @@ Preview pages include `noindex, nofollow` and a visible unpublished banner. Clea
 ```sh
 pnpm install       # Install dependencies
 pnpm dev           # Start dev server at localhost:4321
-pnpm build         # Production build to ./dist/
-pnpm preview       # Preview production build locally
+pnpm build         # Production build to ./dist/ (client/ assets, server/ Worker)
+pnpm preview       # Preview production build locally in workerd
 ```
+
+## Deployment
+
+`.github/workflows/deploy.yml` tests, builds and runs the lockfile-pinned `wrangler`:
+
+- **`main`** → `wrangler deploy` (production).
+- **Any other branch**, including Keystatic's `cms/*` branches → `wrangler versions upload` with a per-branch preview alias. The URL is in the run summary.
+
+Every page is prerendered and served as a static asset. Only `/keystatic` and `/api/keystatic/*` invoke the Worker.
+
+Repo settings: secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`, and variable `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`. Keystatic's server values are Worker secrets, set once with `pnpm exec wrangler secret put <NAME>`: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET` and `KEYSTATIC_SECRET`.

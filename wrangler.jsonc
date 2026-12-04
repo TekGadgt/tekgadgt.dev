@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ryanmcgovern-dev",
+  "compatibility_date": "2026-11-17",
+  // Every page is prerendered, so static assets are served first and never
+  // invoke this script (run_worker_first is unset). Only Keystatic's
+  // /keystatic and /api/keystatic routes reach the Worker.
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Unmatched paths get dist/404.html with status 404, as on Netlify
+    "not_found_handling": "404-page",
+    // /about → /about/ (the build emits <route>/index.html), matching
+    // Netlify's 301
+    "html_handling": "auto-trailing-slash",
+    // Browser navigations (Sec-Fetch-Mode: navigate) that match no asset get
+    // the 404 page without ever reaching the Worker, so Keystatic's admin
+    // and OAuth callback must go to the Worker first
+    "run_worker_first": ["/keystatic", "/keystatic/*", "/api/keystatic/*"]
+  },
+  // Production: a route on the proxied ryanmcgovern.dev zone, not a custom
+  // domain. www.ryanmcgovern.dev, tekgadgt.dev and www.tekgadgt.dev need no
+  // route: zone Redirect Rules 301 them to the apex at the edge.
+  // The route only takes effect while the apex record is proxied (orange).
+  "routes": [
+    { "pattern": "ryanmcgovern.dev/*", "zone_name": "ryanmcgovern.dev" }
+  ],
+  // Kept on: the Keystatic GitHub App has a workers.dev callback registered
+  "workers_dev": true,
+  // Per-version preview URLs for `wrangler versions upload` on PRs
+  "preview_urls": true,
+  "observability": { "enabled": true }
+}
