@@ -1,0 +1,430 @@
+---
+// What my agent can reach, drawn the way the relic picker draws maps: regions on a
+// grid, with a border wherever neighboring cells belong to different regions. The
+// SVG is built here at build time; the script only switches which region's
+// details are shown. Without JS, the list view below the map has everything.
+import Copy from '../shared/Copy.astro';
+
+interface Region {
+  name: string;
+  label: string;
+  fill: string;
+  access: string;
+  text: string;
+  fog?: boolean;
+}
+
+const ROWS = [
+  '..............................',
+  '.YYYYYYYY.........MMMMMM......',
+  '.YYYYYYYY.WWWWWW.MMMMMMMM.....',
+  '.YYYYYYYYYWWWWWW.MMMMMMMM.....',
+  '.YYYYYYYYYWWWWWW..MMMMMM......',
+  '.SSSSSSSSSAAAAAAAAAAA.........',
+  '.SSSSSSSSSAAAAAAAAAAAGGGGG....',
+  '.SSSSSSSSSAAAAAAAAAAAGGGGGRRR.',
+  '..SSSSSSSSAAAAAAAAAAAGGGGGRRR.',
+  '...VVVVVVVAAAAAAAAAAAGGGGGRRR.',
+  '...VVVVVVVAAAAAAAAAA..GGGGRR..',
+  '....VVVVV.TTTTTTTT.....GG.....',
+  '..........TTTTTTTT............',
+  '..........TTTTTTTIIIIIII......',
+  '...........TTTTTTIIIIIII......',
+  '.................IIIIII.......',
+  '..............................',
+];
+const CELL = 20;
+const COLS = ROWS[0].length;
+
+const REGIONS: Record<string, Region> = {
+  A: {
+    name: 'The agent',
+    label: 'THE|AGENT',
+    fill: '#FFD400',
+    access: 'Its own user, no sudo',
+    text: "Runs on my server as its own service user, without sudo, so it can't become me or reach into other services. [Ryan: T3 or herdr] replaces Hermes here.",
+  },
+  W: {
+    name: 'Its workspace',
+    label: 'WORK|SPACE',
+    fill: '#a8e6b8',
+    access: 'Agent access: read and write',
+    text: "The repos it's working on are checked out in its own home folder. Nothing of mine lives there.",
+  },
+  Y: {
+    name: 'My account',
+    label: 'MY|ACCOUNT',
+    fill: 'url(#reach-fog)',
+    fog: true,
+    access: 'Agent access: none',
+    text: "My login, with sudo. The agent's user isn't in my groups, can't use sudo, and can't read my home folder.",
+  },
+  S: {
+    name: 'Other services',
+    label: 'OTHER|SERVICES',
+    fill: 'url(#reach-fog)',
+    fog: true,
+    access: 'Agent access: none',
+    text: "Notes sync, a design tool, monitoring and a database each run as their own user. The agent can't read their files or credentials.",
+  },
+  V: {
+    name: 'Notes vault',
+    label: 'NOTES|VAULT',
+    fill: '#ffb3cf',
+    access: 'Gate: a group I grant',
+    text: "My notes vault is shared through a group. The agent can read and write it only while I keep its user in that group. The vault's login stays with the sync service.",
+  },
+  M: {
+    name: 'Model logins',
+    label: 'MODEL|LOGINS',
+    fill: '#fffdf7',
+    access: 'Subscription logins',
+    text: 'Agent work runs on my Claude and Codex subscriptions, not metered API keys. Production apps like CSS Daily get their own keys, so their spend is attributable.',
+  },
+  G: {
+    name: "The agent's GitHub",
+    label: 'AGENT|GITHUB',
+    fill: '#9ddcff',
+    access: 'Agent access: publish to its org',
+    text: 'Since Sep 1 the agent has its own GitHub account and org. Anything there may be fully AI-generated.',
+  },
+  R: {
+    name: 'My repos',
+    label: 'MY|REPOS',
+    fill: '#1FA85B',
+    access: 'Agent access: none',
+    text: "Its key is scoped to its own account, so it can't push here. What's on my GitHub, I've reviewed.",
+  },
+  T: {
+    name: 'Tailnet',
+    label: 'TAILNET',
+    fill: '#e2dccf',
+    access: 'My door, not the internet’s',
+    text: 'I reach the server only over my private Tailscale network. The dashboards it serves are tailnet-only.',
+  },
+  I: {
+    name: 'The internet',
+    label: 'INTERNET',
+    fill: 'url(#reach-fog)',
+    fog: true,
+    access: 'Blocked',
+    text: 'Every public port is closed. I checked from outside on Dec 4, 2026.',
+  },
+};
+// Borders between these pairs are hard limits; the gate is a door a human controls
+const WALLS = new Set(['AS', 'WY', 'GR', 'IT', 'AY']);
+const GATES = new Set(['AV']);
+
+const pair = (a: string, b: string) => [a, b].sort().join('');
+const at = (r: number, c: number) => ROWS[r]?.[c] ?? '.';
+
+const cells: Record<string, [number, number][]> = {};
+ROWS.forEach((row, r) => [...row].forEach((ch, c) => {
+  if (ch !== '.') (cells[ch] ??= []).push([r, c]);
+}));
+
+type Kind = 'coast' | 'wall' | 'gate' | 'open';
+const kindOf = (a: string, b: string): Kind => {
+  if (a === '.' || b === '.') return 'coast';
+  const p = pair(a, b);
+  return WALLS.has(p) ? 'wall' : GATES.has(p) ? 'gate' : 'open';
+};
+const segments: { x1: number; y1: number; x2: number; y2: number; kind: Kind }[] = [];
+for (let r = -1; r < ROWS.length; r++) {
+  for (let c = -1; c < COLS; c++) {
+    const here = at(r, c);
+    const right = at(r, c + 1);
+    const down = at(r + 1, c);
+    if (here !== right && (here !== '.' || right !== '.')) {
+      segments.push({ x1: (c + 1) * CELL, y1: r * CELL, x2: (c + 1) * CELL, y2: (r + 1) * CELL, kind: kindOf(here, right) });
+    }
+    if (here !== down && (here !== '.' || down !== '.')) {
+      segments.push({ x1: c * CELL, y1: (r + 1) * CELL, x2: (c + 1) * CELL, y2: (r + 1) * CELL, kind: kindOf(here, down) });
+    }
+  }
+}
+
+const labels = Object.entries(REGIONS).map(([key, region]) => {
+  const pts = cells[key];
+  const cx = (pts.reduce((sum, p) => sum + p[1], 0) / pts.length) * CELL + CELL / 2;
+  const cy = (pts.reduce((sum, p) => sum + p[0], 0) / pts.length) * CELL + CELL / 2;
+  const lines = region.label.split('|');
+  return { key, cx, y: cy + 4 - (lines.length - 1) * 6.5, lines, fog: region.fog };
+});
+
+const stripPlaceholders = (text: string) => text.replace(/\[Ryan:[^\]]*\]/g, 'its harness');
+---
+
+<div class="map-wrap" data-reach-map>
+  <div>
+    <svg
+      class="map-svg"
+      viewBox={`0 0 ${COLS * CELL} ${ROWS.length * CELL}`}
+      role="group"
+      aria-label="Map of what my agent can reach. Each region is a button."
+    >
+      <defs>
+        <pattern id="reach-fog" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#3b3833" />
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#5a554c" stroke-width="4" />
+        </pattern>
+      </defs>
+      {Object.entries(REGIONS).map(([key, region]) => (
+        <g
+          class="map-region"
+          tabindex="0"
+          role="button"
+          aria-label={`${region.name}. ${region.access}. ${stripPlaceholders(region.text)}`}
+          data-region={key}
+        >
+          <g class="cells">
+            {cells[key].map(([r, c]) => (
+              <rect x={c * CELL} y={r * CELL} width={CELL + 0.5} height={CELL + 0.5} fill={region.fill} />
+            ))}
+          </g>
+        </g>
+      ))}
+      <g pointer-events="none">
+        {segments.map((s) => (
+          <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} class={`edge edge--${s.kind}`} />
+        ))}
+      </g>
+      {labels.map((label) => (
+        <text x={label.cx} y={label.y} text-anchor="middle" class:list={['map-label', label.fog && 'map-label--fog']}>
+          {label.lines.map((line, n) => <tspan x={label.cx} dy={n ? 13 : 0}>{line}</tspan>)}
+        </text>
+      ))}
+    </svg>
+    <ul class="map-key" aria-label="Map key">
+      <li><span class="key-wall"></span>Hard limit</li>
+      <li><span class="key-gate"></span>Gate: I decide</li>
+      <li><span class="key-fog"></span>Fog: the agent can't see it</li>
+    </ul>
+  </div>
+  <div class="map-panel" aria-live="polite">
+    <div class="map-detail" data-detail="default">
+      <span class="map-eyebrow">PICK A REGION</span>
+      <h3>The short version</h3>
+      <p>
+        The agent is in the middle. It works in its own folder, uses my model subscriptions, and publishes to its own
+        GitHub org. It can't become me, can't see other services, can't push to my repos, and nothing on the server
+        faces the internet.
+      </p>
+    </div>
+    {Object.entries(REGIONS).map(([key, region]) => (
+      <div class="map-detail" data-detail={key} hidden>
+        <span class="map-eyebrow">{region.access}</span>
+        <h3>{region.name}</h3>
+        <p><Copy text={region.text} /></p>
+      </div>
+    ))}
+  </div>
+</div>
+<details class="map-list">
+  <summary>Show the map as a list</summary>
+  <dl>
+    {Object.values(REGIONS).map((region) => (
+      <div>
+        <dt>{region.name} · {region.access}</dt>
+        <dd><Copy text={region.text} /></dd>
+      </div>
+    ))}
+  </dl>
+</details>
+
+<script>
+  for (const map of document.querySelectorAll<HTMLElement>('[data-reach-map]')) {
+    const regions = map.querySelectorAll<SVGGElement>('.map-region');
+    const details = map.querySelectorAll<HTMLElement>('.map-detail');
+    const select = (key: string) => {
+      regions.forEach((region) => region.classList.toggle('is-active', region.dataset.region === key));
+      details.forEach((detail) => (detail.hidden = detail.dataset.detail !== key));
+    };
+    regions.forEach((region) => {
+      const key = region.dataset.region!;
+      region.addEventListener('click', () => select(key));
+      region.addEventListener('focus', () => select(key));
+      region.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          select(key);
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .map-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #bfe6f7;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  :global([data-theme="dark"]) .map-svg {
+    background: #14303d;
+  }
+
+  .map-region {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .map-region .cells {
+    transition: filter 0.1s;
+  }
+
+  .map-region:hover .cells {
+    filter: brightness(1.08) saturate(1.15);
+  }
+
+  .map-region:focus-visible .cells,
+  .map-region.is-active .cells {
+    filter: brightness(1.1) saturate(1.3) drop-shadow(4px 4px 0 rgba(18, 18, 18, 0.75));
+  }
+
+  .edge {
+    stroke: #121212;
+  }
+
+  .edge--coast {
+    stroke-width: 2.5;
+    stroke-linecap: square;
+  }
+
+  .edge--wall {
+    stroke-width: 5;
+    stroke-linecap: square;
+  }
+
+  .edge--gate {
+    stroke-width: 5;
+    stroke-dasharray: 6 5;
+  }
+
+  .edge--open {
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+  }
+
+  .map-label {
+    font-family: var(--font-retro);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    fill: #121212;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(255, 253, 247, 0.85);
+    stroke-width: 3px;
+  }
+
+  .map-label--fog {
+    fill: #f5f1e8;
+    stroke: rgba(18, 18, 18, 0.8);
+  }
+
+  .map-panel {
+    min-height: 15rem;
+    padding: 1.1rem 1.2rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .map-eyebrow {
+    display: block;
+    font-family: var(--font-retro);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .map-panel h3 {
+    font-size: 1.15rem;
+    margin: 0.35rem 0 0.5rem;
+  }
+
+  .map-panel p {
+    font-size: 0.9375rem;
+  }
+
+  .map-key {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.82rem;
+  }
+
+  .map-key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .key-wall,
+  .key-gate {
+    width: 1.6rem;
+    height: 0;
+    border-top: 4px solid var(--text);
+  }
+
+  .key-gate {
+    border-top-style: dashed;
+  }
+
+  .key-fog {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--border);
+    background: repeating-linear-gradient(135deg, #3b3833 0 3px, #5a554c 3px 5px);
+  }
+
+  .map-list {
+    margin-top: 1.25rem;
+  }
+
+  .map-list summary {
+    display: inline-block;
+    padding: 0.4rem 0.7rem;
+    font-family: var(--font-retro);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: var(--surface);
+    border: 2px solid var(--border);
+  }
+
+  .map-list dl {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .map-list dt {
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .map-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .map-panel {
+      min-height: 0;
+    }
+  }
+</style>

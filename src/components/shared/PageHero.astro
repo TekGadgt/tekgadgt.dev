@@ -3,14 +3,16 @@ interface Props {
   title: string;
   sub?: string;
   crumb?: { label: string; href: string };
+  eyebrow?: string;
 }
 
-const { title, sub, crumb } = Astro.props;
+const { title, sub, crumb, eyebrow } = Astro.props;
 ---
 
 <header class="page-hero">
   <div class="page-hero-inner">
     {crumb && <p class="crumbs"><a href={crumb.href}>{crumb.label}</a> / {title}</p>}
+    {eyebrow && <p class="crumbs">{eyebrow}</p>}
     <h1 class="page-title">{title}</h1>
     {sub && <p class="page-sub">{sub}</p>}
     <slot />

@@ -1,52 +1,527 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHero from '../components/shared/PageHero.astro';
+import Section from '../components/shared/Section.astro';
+import Card from '../components/shared/Card.astro';
+import Chip from '../components/shared/Chip.astro';
+import Copy from '../components/shared/Copy.astro';
+import ReachMap from '../components/ai/ReachMap.astro';
 import { reader } from '../lib/reader';
 import { splitPlaceholders } from '../lib/placeholders';
+import { externalLinkProps } from '../lib/links';
 import Markdoc from '@markdoc/markdoc';
 import '../styles/prose.css';
-const ai = await reader.singletons.ai.read();
 
+const ai = await reader.singletons.ai.read();
 const contentResult = ai?.content ? await ai.content() : null;
-const renderedHtml = contentResult
-  ? Markdoc.renderers.html(Markdoc.transform(contentResult.node))
-  : '';
+const renderedHtml = contentResult ? Markdoc.renderers.html(Markdoc.transform(contentResult.node)) : '';
 // Show unfilled "Ryan:" gaps the same way Copy does elsewhere
-const contentHtml = splitPlaceholders(renderedHtml)
+const dayToDayHtml = splitPlaceholders(renderedHtml)
   .map((segment) => (segment.placeholder ? `<span class="placeholder">${segment.text}</span>` : segment.text))
   .join('');
+
+const rules = [
+  {
+    title: 'Bounded, not blocked',
+    text: 'Agents get real work inside defined boundaries. On my server the agent runs as its own user, without sudo, and reaches shared files only through groups I grant.',
+    where: 'The map below',
+    href: '#map',
+  },
+  {
+    title: "I'm accountable for what ships",
+    text: "Everything on my GitHub I've reviewed. My agent's org may be fully AI-generated, and its key can't push to my repos.",
+    where: 'TekGadgt-Org',
+    href: 'https://github.com/TekGadgt-Org',
+  },
+  {
+    title: 'Secrets stay separate',
+    text: 'Credentials live with the one thing that needs them. Each service keeps its own login, and each production app gets its own API key.',
+    where: "CSS Daily's dedicated keys",
+    href: '/projects/css-daily/#cost',
+  },
+  {
+    title: 'Cheap checks before tokens',
+    text: 'Do everything code can do before a model sees it, then send each step to the cheapest model that can handle it. Tests shouldn\'t spend tokens either.',
+    where: '[Ryan: the example to point at, now that the job pipeline is inactive]',
+    href: '',
+  },
+  {
+    title: 'Model output is untrusted input',
+    text: 'Check it against reality, validate its shape, and give it a place to say "I don\'t know". CSS Daily measures every puzzle in a real browser. Iris puts anything it can\'t read in an "unparsed" list instead of guessing.',
+    where: 'CSS Daily',
+    href: '/projects/css-daily/',
+  },
+  {
+    title: 'Say when AI was involved',
+    text: "Posts that had AI help say so at the top, and a test makes sure the note can't silently disappear. The impact on the environment, the economy and creative work still matters to me.",
+    where: 'Bottom of this page',
+    href: '#tools',
+  },
+];
+
+const history = [
+  { ver: 'v0.1', date: 'Aug 2025', tag: 'new', text: 'GitHub Spark builds a whole stats dashboard from a prompt.' },
+  { ver: 'v0.2', date: 'Nov 2025', tag: 'new', text: "Copilot's coding agent opens PRs on my relic picker. Copilot agent mode on CodeTV." },
+  { ver: 'v0.3', date: 'Jan – Mar 2026', tag: 'buff', text: 'Claude Code, with a written spec and plan before any code. 85 specs and plans by October.' },
+  { ver: 'v0.4', date: 'Apr 1, 2026', tag: 'new', text: 'First version of this page: "AI assists, I decide."' },
+  { ver: 'v0.5', date: 'Jun 10, 2026', tag: 'buff', text: 'CSS Daily starts measuring what the model made before it ships.' },
+  { ver: 'v0.6', date: 'Jul 2026', tag: 'buff', text: 'Cost-tiered pipeline: free filters, then Haiku, Sonnet, Opus. [Ryan: keep, matching your LV 5 call]' },
+  { ver: 'v0.7', date: 'Aug 2026', tag: 'new', text: 'A Hermes agent starts doing real work. At first it committed through my own account.' },
+  { ver: 'v0.8', date: 'Sep 1, 2026', tag: 'fix', text: 'Gave the agent its own GitHub account and org, so its work is separate from mine.' },
+  { ver: 'v0.9', date: 'Oct 14, 2026', tag: 'buff', text: 'Rewrote this page for multi-agent work: "AI can act, but I remain accountable."' },
+  { ver: 'v0.10', date: 'Nov 2026', tag: 'buff', text: 'CSS Daily moves to Cloudflare, and production CPU logs, not guesses, decide its architecture.' },
+  { ver: 'v0.11', date: 'Dec 2026', tag: 'nerf', text: 'Hermes retired. [Ryan: T3 or herdr] takes over.' },
+];
+
+const lab = [
+  {
+    name: 'YOLOharness',
+    eyebrow: 'Experiment · known issues',
+    text: 'One-shot agent in a locked-down container with a deadline. It can only add files back, never overwrite, and every run leaves a receipt.',
+    href: 'https://github.com/TekGadgt-Org/YOLOharness',
+  },
+  {
+    name: 'yfere',
+    eyebrow: 'Offline core · no live providers yet',
+    text: 'Lets a model rank which agent, model and skills fit a task, while plain code keeps the final say on permissions and budget.',
+    href: 'https://github.com/TekGadgt-Org/yfere',
+  },
+];
+
+const unsolved = [
+  {
+    title: 'Evals.',
+    text: "I've designed them, for Muse and yfere, but haven't run one. The CSS Daily numbers on this site came from mining run logs after the fact, and those logs still expire.",
+  },
+  {
+    title: "YOLOharness's token.",
+    text: 'Its worker runs whatever the agent writes, and the model provider\'s access token sits inside it. The fix is staged: a small hardening patch first, then moving sign-in and the model loop to the host, so the worker has no credentials and no network by default. It isn\'t merged yet.',
+  },
+  {
+    title: 'Doing this with a team.',
+    text: 'Everything here is my own setup. I want to find out what holds up when five people and their agents share one codebase.',
+  },
+  { title: '', text: '[Ryan: anything else you haven\'t figured out yet]' },
+];
+
+const teaching = [
+  {
+    title: '"670K people watched us vibe code"',
+    meta: 'Norfolk.js · Apr 2026',
+    text: "With Austin Galyon: where AI helped on CodeTV's Web Dev Challenge, where it fell over, and what we changed.",
+  },
+  {
+    title: 'Zero to Agent',
+    meta: 'Co-host · Apr 2026',
+    text: "A build night for people who had never opened a terminal, during Vercel's v0 build week.",
+  },
+  {
+    title: 'Resume talk, AI tailoring section',
+    meta: 'Norfolk.js · Jul 2026',
+    text: 'My part of Tim Baines\' talk: let AI curate real facts, never invent them. "Grounding beats hallucination."',
+  },
+  {
+    title: 'Hacktoberfest Hack Day',
+    meta: 'Co-host · Oct 2026',
+    text: 'A day of building with open-source AI and open-weight models.',
+  },
+];
+
+const sessionZero = [
+  'Which repos, environments and secrets can agents touch, and which are fog?',
+  'Who reviews agent PRs, and what does review mean here?',
+  'Where do receipts go: logs, PR descriptions, a channel?',
+  "What's one workflow we'd measure before and after?",
+  'What stays human, on purpose?',
+];
 ---
 
 <BaseLayout
   title="AI — Ryan McGovern"
   description={ai?.metaDescription ?? 'How Ryan McGovern uses AI as a developer.'}
 >
-  <PageHero title="AI can act, but I remain accountable." />
-  <div class="ai-page">
-    <div class="ai-inner">
-      {contentHtml && (
-        <article class="prose" set:html={contentHtml} />
-      )}
+  <PageHero
+    eyebrow="How I work with AI · updated Dec 2026"
+    title="AI can act, but I remain accountable."
+    sub="Agents do real work for me: research, code, tests, pull requests. They don't make final decisions, and they don't get keys they don't need. This page covers the rules I chose, the setup that enforces them, and what I haven't figured out yet."
+  >
+    <div class="meta-row">
+      <Chip label="The rules" href="#rules" />
+      <Chip label="The map" href="#map" />
+      <Chip label="How I got here" href="#history" />
+      <Chip label="Not figured out yet" href="#unsolved" />
     </div>
-  </div>
+  </PageHero>
+
+  <Section id="rules" heading="The rules I chose" kicker="Each one links to the place it actually shows up.">
+    <ul class="rules">
+      {rules.map((rule) => (
+        <li class="rule">
+          <h3>{rule.title}</h3>
+          <p>{rule.text}</p>
+          {rule.href ? (
+            <a class="rule-where" href={rule.href} {...externalLinkProps(rule.href)}>Where: {rule.where} →</a>
+          ) : (
+            <span class="rule-where">Where: <Copy text={rule.where} /></span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="map" heading="Map: what my agent can reach" kicker="Drawn the way my relic-picker maps are: regions on a grid, borders wherever neighbors differ. Pick a region.">
+    <ReachMap />
+  </Section>
+
+  {dayToDayHtml && (
+    <Section id="day-to-day" heading="Day to day">
+      <article class="prose" set:html={dayToDayHtml} />
+    </Section>
+  )}
+
+  <Section id="history" heading="How I got here" kicker="Patch notes for my own workflow. Dates from my commit history.">
+    <ol class="patch">
+      {history.map((item) => (
+        <li>
+          <span class="p-ver">{item.ver}</span>
+          <span class="p-date">{item.date}</span>
+          <span class="p-text"><span class={`tag tag--${item.tag}`}>{item.tag.toUpperCase()}</span><Copy text={item.text} /></span>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="lab" heading="Agent lab" kicker="Where I try letting agents do more. Labeled honestly.">
+    <div class="lab">
+      {lab.map((item) => (
+        <Card href={item.href} eyebrow={item.eyebrow} title={item.name}>
+          <p class="card-text">{item.text}</p>
+          <div class="card-tags"><Chip label="Experiment" variant="primary" /></div>
+        </Card>
+      ))}
+    </div>
+  </Section>
+
+  <Section id="leave-out" heading="When I leave AI out">
+    <div class="prose">
+      <blockquote class="pull">
+        <p>
+          We marketed the event as AI-free, but this was never an anti-AI declaration or a purity test. […] Having an
+          agent jump from prompt to finished page would have skipped the experience we had invited people to share.
+        </p>
+        <cite>Me, on <a href="/blog/html-day-2026/">HTML Day Hampton Roads</a></cite>
+      </blockquote>
+    </div>
+  </Section>
+
+  <Section id="unsolved" heading="What I haven't figured out yet">
+    <ul class="unsolved">
+      {unsolved.map((item) => (
+        <li>{item.title && <b>{item.title}</b>}{item.title && ' '}<Copy text={item.text} /></li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="teaching" heading="Teaching it">
+    <ul class="rows">
+      {teaching.map((item) => (
+        <li class="row">
+          <div class="row-top">
+            <span class="row-title">{item.title}</span>
+            <span class="row-meta">{item.meta}</span>
+          </div>
+          <p class="row-text">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="session-zero" heading="If I join your team: Session Zero" kicker="In D&D, Session Zero is where the table agrees on the rules before anyone rolls a die.">
+    <div class="sz">
+      <div class="prose">
+        <p>
+          Most teams already "use AI". What's usually missing is the agreement: what agents may touch, who reviews
+          what, and how anyone would know it's working. I'd want that conversation in my first couple of weeks, run
+          like a good Session Zero: short, specific, and with everyone at the table.
+        </p>
+      </div>
+      <div class="sz-card">
+        <span class="sz-eyebrow">The questions we'd answer</span>
+        <ol>
+          {sessionZero.map((question) => <li>{question}</li>)}
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="tools" heading="Tools, and how this page was made">
+    <div class="prose">
+      <p>
+        <b>Tools:</b> Claude and Claude Code most days, ChatGPT and Codex, and{' '}
+        <Copy text="[Ryan: T3 or herdr]" /> as the harness for my remote agents. I don't currently use AI image
+        generation tools.
+      </p>
+      <p><Copy text="[Ryan: how this page and the site were made, once you've settled the disclosure question]" /></p>
+      <p class="credit">
+        Inspired by the <a href="https://www.bydamo.la/p/ai-manifesto" target="_blank" rel="noopener noreferrer">/ai manifesto</a>.
+        Other sites with /ai pages are at <a href="https://slashai.page/" target="_blank" rel="noopener noreferrer">slashai.page</a>.
+      </p>
+    </div>
+  </Section>
+  <div class="page-end"></div>
 </BaseLayout>
 
 <style>
-  .ai-page {
-    padding: 2.5rem 1.5rem 4rem;
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
-  .ai-inner {
-    max-width: var(--page-width);
-    margin: 0 auto;
+  .rules {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
   }
 
-  .ai-inner :global(.placeholder) {
+  .rule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .rule h3 {
+    font-size: 1.08rem;
+    line-height: 1.2;
+  }
+
+  .rule p {
+    font-size: 0.9375rem;
+  }
+
+  .rule-where {
+    margin-top: auto;
+    font-family: var(--font-retro);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  a.rule-where:hover {
+    color: var(--link-hover);
+  }
+
+  .prose {
+    max-width: var(--prose-width);
+  }
+
+  .prose :global(.placeholder) {
     font-family: var(--font-mono);
     font-size: 0.82em;
     background: var(--placeholder-bg);
     color: var(--text);
     border: 1px dashed var(--border-divider);
     padding: 0 0.3em;
+  }
+
+  .patch {
+    list-style: none;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+  }
+
+  .patch li {
+    display: grid;
+    grid-template-columns: 4.5rem 7.5rem 1fr;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    padding: 0.8rem 1rem;
+    border-top: 1px solid var(--muted);
+  }
+
+  .patch li:first-child {
+    border-top: none;
+  }
+
+  .p-ver {
+    font-family: var(--font-retro);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .p-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  .p-text {
+    font-size: 0.9375rem;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-right: 0.45rem;
+    padding: 0.15rem 0.35rem;
+    font-family: var(--font-retro);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    vertical-align: 0.1em;
+    color: #121212;
+    border: 1.5px solid var(--border-on-accent);
+  }
+
+  .tag--new { background: var(--accent-secondary); }
+  .tag--buff { background: var(--success); }
+  .tag--fix { background: var(--accent-primary); }
+  .tag--nerf { background: var(--accent-tertiary); }
+
+  .lab {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .pull {
+    padding: 1rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    border-left: 6px solid var(--accent-primary);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated), var(--surface));
+  }
+
+  .pull p {
+    font-size: 1.0625rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .pull cite {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-style: normal;
+    color: var(--text-soft);
+  }
+
+  .unsolved {
+    max-width: var(--prose-width);
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .unsolved li {
+    font-size: 1.0625rem;
+  }
+
+  .rows {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    padding: var(--row-pad-y) var(--row-pad-x);
+    border: var(--border-width) solid var(--border);
+    border-top: none;
+    background: var(--surface);
+  }
+
+  .row:first-child {
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+  }
+
+  .row-meta {
+    font-family: var(--font-retro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .row-text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--text-soft);
+  }
+
+  .sz {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .sz p {
+    font-size: 1.0625rem;
+  }
+
+  .sz-card {
+    padding: 1.2rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .sz-eyebrow {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-family: var(--font-retro);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .sz-card ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-left: 1.2rem;
+    font-size: 0.9375rem;
+  }
+
+  .credit {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
+  }
+
+  .page-end {
+    height: 4rem;
+  }
+
+  @media (max-width: 760px) {
+    .rules,
+    .lab,
+    .sz {
+      grid-template-columns: 1fr;
+    }
+
+    .patch li {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
   }
 </style>
