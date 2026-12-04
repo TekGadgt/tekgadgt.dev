@@ -1,14 +1,6 @@
 {
   "items": [
     {
-      "type": "article",
-      "title": "Through 757 Tech, developers and programmers in Hampton Roads find community",
-      "outlet": "WHRO @ HTML Day Hampton Roads",
-      "date": "2026-09-02",
-      "url": "https://www.whro.org/business-growth/2026-09-02/through-757-tech-developers-and-programmers-in-hampton-roads-find-community",
-      "featured": true
-    },
-    {
       "type": "video",
       "title": "Can I code up this UI in 10 minutes?",
       "outlet": "https://cssdaily.dev/ launch",

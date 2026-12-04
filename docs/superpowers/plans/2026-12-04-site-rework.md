@@ -38,7 +38,7 @@ Anything only Ryan can supply is written as `[Ryan: …]` in content and renders
    - Experience and community leave the page; the homepage is their single home. Delete the unused `community` singleton.
    - `public/_redirects` 301s `/work/` to `/projects/`, and the nav's "Work" becomes "Projects".
 4. **`/ai`.** Drafted 2026-12-04 on Ryan's existing text, with placeholders for his prose and the T3/herdr choice. Structure from the mock. Copy is Ryan's. The trust boundary works as it actually does. The reach map comes from a read-only survey of `hermesbox`. The box is being backed up and cleared for T3 or herdr remote, so the map describes the setup that replaces Hermes, with placeholders until it exists.
-5. **Small items.**
+5. **Small items.** Done 2026-12-04, except the resume link (Ryan set it to ryanmcgovern.cv) and a real /now refresh.
    - `/now` `lastUpdated`.
    - Drop WHRO from Appearances.
    - Add Cloudflare to `/uses`.

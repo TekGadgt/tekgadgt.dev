@@ -101,9 +101,9 @@
           "url": "https://tailwindcss.com/"
         },
         {
-          "name": "Netlify",
-          "description": " Modern web hosting and deployment platform with built-in CI/CD",
-          "url": "https://www.netlify.com/"
+          "name": "Cloudflare",
+          "description": "Workers, D1 and R2 on the free plan. Hosts this site and CSS Daily.",
+          "url": "https://www.cloudflare.com/"
         },
         {
           "name": "GitHub Pages / Actions",
