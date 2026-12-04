@@ -37,7 +37,7 @@ Anything only Ryan can supply is written as `[Ryan: …]` in content and renders
    - The Projects singleton is the single source: featured projects also fill the homepage's "Also built", with new "What it proves", chips and case-study fields.
    - Experience and community leave the page; the homepage is their single home. Delete the unused `community` singleton.
    - `public/_redirects` 301s `/work/` to `/projects/`, and the nav's "Work" becomes "Projects".
-4. **`/ai`.** Structure from the mock. Copy is Ryan's. The trust boundary works as it actually does. The reach map comes from a read-only survey of `hermesbox`. The box is being backed up and cleared for T3 or herdr remote, so the map describes the setup that replaces Hermes, with placeholders until it exists.
+4. **`/ai`.** Drafted 2026-12-04 on Ryan's existing text, with placeholders for his prose and the T3/herdr choice. Structure from the mock. Copy is Ryan's. The trust boundary works as it actually does. The reach map comes from a read-only survey of `hermesbox`. The box is being backed up and cleared for T3 or herdr remote, so the map describes the setup that replaces Hermes, with placeholders until it exists.
 5. **Small items.**
    - `/now` `lastUpdated`.
    - Drop WHRO from Appearances.

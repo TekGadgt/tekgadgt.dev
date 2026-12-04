@@ -1,26 +1,29 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import PageHero from '../components/shared/PageHero.astro';
 import { reader } from '../lib/reader';
+import { splitPlaceholders } from '../lib/placeholders';
 import Markdoc from '@markdoc/markdoc';
 import '../styles/prose.css';
 const ai = await reader.singletons.ai.read();
 
 const contentResult = ai?.content ? await ai.content() : null;
-const contentHtml = contentResult
+const renderedHtml = contentResult
   ? Markdoc.renderers.html(Markdoc.transform(contentResult.node))
   : '';
+// Show unfilled "Ryan:" gaps the same way Copy does elsewhere
+const contentHtml = splitPlaceholders(renderedHtml)
+  .map((segment) => (segment.placeholder ? `<span class="placeholder">${segment.text}</span>` : segment.text))
+  .join('');
 ---
 
 <BaseLayout
   title="AI — Ryan McGovern"
   description={ai?.metaDescription ?? 'How Ryan McGovern uses AI as a developer.'}
 >
+  <PageHero title="AI can act, but I remain accountable." />
   <div class="ai-page">
     <div class="ai-inner">
-      <header class="ai-header">
-        <h1 class="ai-heading">AI</h1>
-      </header>
-
       {contentHtml && (
         <article class="prose" set:html={contentHtml} />
       )}
@@ -30,7 +33,7 @@ const contentHtml = contentResult
 
 <style>
   .ai-page {
-    padding: 3rem 1.5rem 4rem;
+    padding: 2.5rem 1.5rem 4rem;
   }
 
   .ai-inner {
@@ -38,16 +41,12 @@ const contentHtml = contentResult
     margin: 0 auto;
   }
 
-  .ai-header {
-    margin-bottom: 2rem;
-    border-bottom: var(--border-width) solid var(--border-divider);
-    padding-bottom: 1.25rem;
+  .ai-inner :global(.placeholder) {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--placeholder-bg);
+    color: var(--text);
+    border: 1px dashed var(--border-divider);
+    padding: 0 0.3em;
   }
-
-  .ai-heading {
-    font-family: var(--font-heading);
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    line-height: 1;
-  }
-
 </style>

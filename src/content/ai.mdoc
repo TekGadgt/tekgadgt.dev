@@ -1,7 +1,7 @@
 ---
 metaDescription: >-
-  How Ryan McGovern uses AI as a developer — tools, principles, and
-  transparency.
+  How I work with AI: where the line is, what my agents can reach, and what
+  isn't solved yet. Ryan McGovern's /ai page.
 ---
 ## My Stance
 
@@ -9,15 +9,37 @@ AI is part of my daily workflow across coding, content, research, and social med
 
 The principle hasn’t changed: **AI can act, but I remain accountable.**
 
-I review the output and the important actions before anything is merged, published, or sent on my behalf. The agents can do more than they could when I first wrote this page, but they don’t get to make final decisions for me.
+I review the output and the important actions before anything is merged into my repos, published, or sent on my behalf. The agents can do more than they could when I first wrote this page, but they don’t get to make final decisions for me.
+
+## Where the line is
+
+- **My GitHub:** everything there has been reviewed by me.
+- **My agent's org ([TekGadgt-Org](https://github.com/TekGadgt-Org)):** may be fully AI-generated. That's where agents get to try things.
+- **Between them:** the agent's GitHub key is scoped to its own account. It can publish to its org, and it can't push to my repos.
+
+## What my agents can reach
+
+[Ryan: a sentence or two introducing this, in your words]
+
+Checked on my server on Dec 4, 2026, before it moves from Hermes to [Ryan: T3 or herdr]:
+
+- Nothing on it is reachable from the internet. I get to it over my tailnet, and every public port is closed.
+- Each service runs as its own user, without sudo. The agent, notes sync, a design tool and monitoring are all separate.
+- Shared files the agent can read, like my notes vault, come through group membership I grant.
+- [Ryan: what changes once the new setup is in place]
+
+## Keys and logins
+
+- Agent work runs on my subscription logins (Claude, Codex), not metered API keys.
+- Each production app gets its own API key. CSS Daily's keys are used by its pipeline and nothing else, so its spend is fully attributable.
 
 ## How I Use AI
 
-### **Agents and autonomy**
+### Agents and autonomy
 
 I use multi-agent systems, including agents that can work remotely and delegate tasks to other agents. They may inspect repositories, create branches, write and test code, research documentation, and open pull requests using dedicated accounts and tools.
 
-That autonomy is bounded. I review diffs, test results, claims, and proposed actions before changes are merged or anything is published, sent, or treated as final. Agents aren’t allowed to expose secrets or make irreversible changes just because they were asked to complete a task.
+That autonomy is bounded. For my repos, I review diffs, test results, claims, and proposed actions before changes are merged or anything is published, sent, or treated as final. Agents aren’t allowed to expose secrets or make irreversible changes just because they were asked to complete a task.
 
 ### Content
 
@@ -31,11 +53,24 @@ Social posts are often drafted or developed by AI from my notes, projects, and i
 
 AI is a regular part of how I explore new technologies, understand documentation, and investigate solutions.
 
+## Open problems
+
+- **YOLOharness keeps a token where untrusted code runs.** Its worker container runs whatever the agent writes, and the model provider's access token sits inside it. The fix is staged: first a small hardening patch, then moving sign-in and the model loop to the host, so the worker has no credentials and no network by default. It isn't merged yet.
+- [Ryan: anything else you haven't figured out yet]
+
+## When I leave AI out
+
+For [HTML Day Hampton Roads](/blog/html-day-2026/), everyone wrote HTML by hand. As I wrote afterwards: "We marketed the event as AI-free, but this was never an anti-AI declaration or a purity test."
+
+## How I got here
+
+[The climb on my homepage](/#climb) dates each step, from GitHub Spark in August 2025 to agents with their own accounts.
+
 ## Tools
 
 - **Claude / Claude Code** — Primary AI assistant for development and content
 - **ChatGPT / Codex** — Used for development, research, and content drafting
-- **Hermes** — Harness for my Codex & Claude backed agents
+- [Ryan: T3 or herdr, replacing Hermes as the harness for my remote agents]
 
 I don't currently use AI image generation tools.
 
@@ -43,7 +78,7 @@ I don't currently use AI image generation tools.
 
 - AI can assist or act within defined boundaries
 - I remain accountable for what gets published, merged, or sent
-- All public-facing output is reviewed before publication
+- Everything published as my work is reviewed before publication; my agent's org is the exception, and it's labelled as such on this page
 - Code changes are reviewed through their proposed changes and verification results
 - Agents don’t get unrestricted authority over external systems
 - Secrets, credentials, and private material are handled separately from generated output
