@@ -1,0 +1,971 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Section from '../../components/shared/Section.astro';
+import Chip from '../../components/shared/Chip.astro';
+import Copy from '../../components/shared/Copy.astro';
+
+const tiles = [
+  { num: 'Daily', label: 'A new puzzle set every day since Mar 5, 2026', src: 'CSS and Tailwind, three tiers each' },
+  { num: '92%', label: 'fit the frame on the first try', src: '528 measured, Jul 26 – Oct 23' },
+  { num: '−55%', label: 'generation cost per day after one measured switch', src: '$0.37 → $0.16 a day' },
+  { num: '$0', label: 'hosting: Cloudflare Workers, D1 and R2 on the free plan', src: 'since Nov 11' },
+];
+
+const loop = [
+  { step: 'Generate', text: "The model writes a puzzle for today's tier." },
+  { step: 'Render', text: 'Playwright loads it in a real browser.' },
+  { step: 'Measure', text: "Read the component's actual width and height." },
+  { step: 'Fits 520×320?', text: 'Compare against the frame.', question: true },
+  { step: 'Ship', text: 'Screenshot first, then the data, then deploy.' },
+];
+
+const costDaily = [
+  { metric: 'Average cost per day', claude: '$0.370', openai: '$0.163', change: '−$0.207 (−56%)' },
+  { metric: 'Median cost per day', claude: '$0.348', openai: '$0.159', change: '−$0.189 (−54%)' },
+  { metric: 'Annualized', claude: '~$135', openai: '~$59', change: '~$75 saved a year' },
+  { metric: 'Period measured', claude: 'Jun 12 – Aug 12 (60 days)', openai: 'Aug 13 – Dec 3 (112 days)', change: '' },
+  { metric: 'Total spend in period', claude: '$22.18', openai: '$18.22', change: '' },
+];
+
+const costPerPuzzle = [
+  { period: 'Mar 5 – Apr 4', provider: 'Anthropic', spend: '$1.84', puzzles: '50', each: '3.7¢', day: '6¢' },
+  { period: 'Apr 5 – May 5', provider: 'Anthropic', spend: '$2.35', puzzles: '59', each: '4.0¢', day: '8¢' },
+  { period: 'May 6 – Jun 5', provider: 'Anthropic', spend: '$2.29', puzzles: '61', each: '3.8¢', day: '7¢' },
+  { period: 'Jun 6 – Jul 6', provider: 'Anthropic', spend: '$10.63', puzzles: '158', each: '6.7¢', day: '34¢' },
+  { period: 'Jul 7 – Aug 6', provider: 'Anthropic', spend: '$10.09', puzzles: '186', each: '5.4¢', day: '33¢' },
+  { period: 'Aug 7 – Aug 11', provider: 'Anthropic', spend: '$1.64', puzzles: '30', each: '5.5¢', day: '33¢' },
+  { period: 'Aug 12 – Aug 26', provider: 'OpenAI', spend: '$2.32', puzzles: '90', each: '2.6¢', day: '15¢' },
+  { period: 'Aug 27 – Sep 26', provider: 'OpenAI', spend: '$5.16', puzzles: '186', each: '2.8¢', day: '17¢' },
+  { period: 'Sep 27 – Oct 27', provider: 'OpenAI', spend: '$4.29', puzzles: '186', each: '2.3¢', day: '14¢' },
+];
+
+const calls = [
+  {
+    title: "Score what's right, not what looks close",
+    when: 'Jun 12',
+    text: 'Pure pixel diff rewarded "looks close" over "got it right", which felt wrong for a CSS practice tool. Scoring now blends element-by-element overlap with the pixel diff.',
+    why: '[Ryan: the 60/40 weighting, in your words]',
+  },
+  {
+    title: 'Make the model look at what it made',
+    when: 'Jun 10',
+    text: 'Instead of describing the frame harder, render the puzzle, measure it, and hand the model the real numbers.',
+    why: '[Ryan: why four tries, in your words]',
+  },
+  {
+    title: 'A slightly clipped puzzle beats a missing day',
+    when: 'Jun 10',
+    text: "After four tries, ship the last attempt with a warning. This applies to size only, and it hasn't triggered once since the logs begin.",
+    why: '[Ryan: the reasoning, in your words]',
+  },
+  {
+    title: 'Screenshot before data',
+    when: 'Jun 11',
+    text: 'Write the target image first, so a half-finished run can never publish a puzzle with nothing to match.',
+    why: '',
+  },
+  {
+    title: 'No silent fallback between providers',
+    when: 'Aug 12',
+    text: 'If the configured model fails, the run fails loudly. It never quietly switches to a different model and keeps going.',
+    why: '',
+  },
+  {
+    title: 'My own input is untrusted too',
+    when: 'Aug 1',
+    text: 'The manual backfill date goes through an environment variable and gets validated before use, so a typo can\'t turn into a script injection.',
+    why: '',
+  },
+];
+
+const before_after = [
+  { what: 'DNS', before: 'DigitalOcean', after: 'Cloudflare' },
+  { what: 'Hosting', before: 'GitHub Pages', after: 'Cloudflare Workers static assets' },
+  { what: 'Challenge data', before: 'JSON committed to the repo', after: 'D1 (SQLite)' },
+  { what: 'Target images', before: 'Committed to the repo', after: 'R2 behind a CDN, content-hashed names, cached forever' },
+  { what: 'Build', before: 'Read files from the repo', after: 'Pulls a D1 snapshot; every page still prerendered' },
+  { what: 'Scheduling', before: 'GitHub cron', after: 'Cloudflare Cron Trigger dispatches the workflows; GitHub cron stays as a fallback' },
+  { what: 'Server code', before: 'None', after: 'One small Worker, only for /api/*, unmatched paths and cron' },
+  { what: 'Accounts', before: 'None', after: 'Better Auth on D1, GitHub sign-in only' },
+  { what: 'Backups', before: 'Git history', after: 'Weekly private R2 backup of D1 and every image, with checksums and a restore rehearsal' },
+];
+
+const phases = [
+  {
+    when: 'Nov 10–11',
+    title: 'DNS, then hosting',
+    prs: '#21, #22',
+    items: [
+      'Moved the zone to Cloudflare first, with no hosting change, so DNS and hosting risks never mixed.',
+      'Deployed to Workers alongside GitHub Pages, with a hosting smoke check (16 of 16 passing on the preview).',
+      'Cut over with a Worker route. Pages stayed published as the rollback; deleting the route reverts.',
+      "Security review: dropped a third-party deploy action that would have received the API token, and ran the lockfile-pinned wrangler directly.",
+    ],
+  },
+  {
+    when: 'Nov 11–12',
+    title: 'Data out of git',
+    prs: '#24 – #26, #28',
+    items: [
+      'D1 schema and a checksum-verified import of every historical challenge and image.',
+      'The generator publishes to R2, then D1, then dispatches the deploy. No more bot commits.',
+      'A weekly private backup that restores itself into a throwaway database and checks the row count, so every stored backup is known to restore.',
+      'A rollback path back to the old repo layout, rehearsed before the repo data was deleted (−15,889 lines).',
+    ],
+  },
+  {
+    when: 'Nov 12',
+    title: 'Runtime, cron, sign-in',
+    prs: '#27, #29 – #34',
+    items: [
+      "A Cloudflare Cron Trigger dispatches generation. GitHub's cron runs three hours later as a safe fallback, and generation skips anything already published.",
+      'An anonymous plays counter (mode, date and difficulty; no IP, no user id) behind a rate limiter.',
+      'GitHub sign-in with Better Auth on D1.',
+    ],
+  },
+  {
+    when: 'Dec 4',
+    title: 'Review hardening',
+    prs: '#35',
+    items: [
+      'A second-model review of the auth work found five should-fix items. All five are done, including writing the deletion tombstone before deleting the account, and a restore runbook that re-applies deletions.',
+    ],
+  },
+];
+
+const nextLoop = [
+  { title: 'Results saved to accounts', text: 'Signed-in players keep their history across devices. Anonymous play keeps working exactly as it does now, saved on the device.' },
+  { title: 'Thumbs up or down on each challenge', text: "Only after a real result. A vote can change but can't be stuffed: one row per player per challenge, and totals are always counted from those rows, never kept as a running tally." },
+  { title: 'Highly rated challenges become examples', text: "Ranked by a confidence-adjusted score (Wilson lower bound), so one lucky 👍 doesn't outrank 9 of 10. Traffic is low, so without enough votes the generator falls back to recent challenges. Disliked ones are never used." },
+];
+---
+
+<BaseLayout
+  title="CSS Daily — Ryan McGovern"
+  description="Case study: an AI writes a CSS puzzle every day, the pipeline checks it in a real browser, and the whole thing runs on Cloudflare's free plan."
+>
+  <header class="page-hero">
+    <div class="page-hero-inner">
+      <p class="crumbs"><a href="/projects/">Projects</a> / CSS Daily</p>
+      <h1 class="page-title">CSS Daily</h1>
+      <p class="page-sub">
+        Wordle, but for CSS. An AI writes new puzzles every morning, in plain CSS and Tailwind, and every one has to
+        prove it fits before it ships. Players rebuild the target in the browser and get scored on structure and visual
+        match.
+      </p>
+      <div class="meta-row">
+        <Chip label="Live · cssdaily.dev" variant="success" href="https://cssdaily.dev" />
+        <Chip label="Source on GitHub" href="https://github.com/TekGadgt/cssdaily.dev" />
+        <Chip label="Since Mar 5, 2026" />
+        <Chip label="Astro · React" />
+        <Chip label="Playwright" />
+        <Chip label="Cloudflare Workers · D1 · R2" />
+      </div>
+      <blockquote class="pull">
+        <p>Watched March MadCSS and thought "what if we could do this every day?" So I built it. In a day.</p>
+        <cite>Me, on Bluesky, Mar 7</cite>
+      </blockquote>
+    </div>
+  </header>
+
+  <Section id="glance" heading="At a glance">
+    <div class="tiles">
+      {tiles.map((tile) => (
+        <div class="tile">
+          <span class="tile-num">{tile.num}</span>
+          <span class="tile-label">{tile.label}</span>
+          <span class="tile-src">{tile.src}</span>
+        </div>
+      ))}
+    </div>
+    <p class="arc-note">
+      Two stories below: <a href="#loop">teaching the pipeline to check its own output</a>, and
+      <a href="#cloudflare">moving the whole thing onto Cloudflare</a>. Plans are kept separate, in
+      <a href="#next">what I'm working on next</a>.
+    </p>
+  </Section>
+
+  <!-- Arc 1: generation -->
+  <Section id="problem" heading="Models can't see their own CSS">
+    <div class="prose">
+      <p>
+        Every puzzle has to fit a 520×320 frame. The model writes the HTML and CSS, but it never sees what that
+        renders to, so early on, puzzles spilled out of the frame. On Mar 8 one did, in public. I tightened the prompt
+        that day, and again on Mar 17.
+      </p>
+      <p>
+        Prompts helped. The fix that stuck wasn't a cleverer prompt, though. It was making the pipeline look at what
+        the model made.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="loop" heading="The loop" kicker="Scheduled daily. On a normal day, nobody presses anything.">
+    <ol class="loop">
+      {loop.map((node) => (
+        <li class:list={['loop-node', node.question && 'loop-node--q']}>
+          <b>{node.step}</b>
+          {node.text}
+        </li>
+      ))}
+    </ol>
+    <div class="prose">
+      <p>
+        <strong>Too big?</strong> The measured size goes back to the model in the same conversation, next to the limit
+        (560×258 against a max of 520×320, say). Up to four tries. After that it ships the last try with a warning,
+        because a slightly clipped puzzle beats a missing day. A cut-off or unparseable answer gets its own retry, but
+        if it's still broken on try four, the run fails instead of shipping garbage.
+      </p>
+      <p id="first-try">
+        In the run logs GitHub still kept when I measured (Jul 26 – Oct 23), <strong>92% of 528 puzzles fit on the
+        first try</strong>, and none had to ship over the size limit.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="cost" heading="One switch, measured" kicker="Claude Sonnet 4.6 → GPT-5.6 Terra, Aug 12">
+    <div class="prose">
+      <p>
+        On Aug 12 I put generation behind a provider setting and moved it from Claude Sonnet 4.6 to GPT-5.6 Terra,
+        to cut cost. Daily cost fell by about 55%, from about $0.37 a day to $0.16, at six puzzles a day.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th scope="col">Metric</th><th scope="col">Claude Sonnet 4.6</th><th scope="col">GPT-5.6 Terra</th><th scope="col">Change</th></tr>
+        </thead>
+        <tbody>
+          {costDaily.map((row) => (
+            <tr><th scope="row">{row.metric}</th><td>{row.claude}</td><td>{row.openai}</td><td>{row.change}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>
+        The dollar amounts are small. What makes it worth telling is the measured unit cost, and that the pipeline
+        isn't locked to one vendor.
+      </p>
+      <p>
+        First-try fit moved too: <strong>71% → 97%</strong> across all tiers, and 37% → 94% on the hard tier. That
+        isn't a clean model comparison. The challenge-writing instructions stayed the same, but the output format
+        changed with the model, from XML tags to structured output. The windows are different lengths (90 puzzles
+        before, 432 after), and the first one skips Jul 29 – Aug 1, when the credits were running out.
+      </p>
+    </div>
+    <details class="fine-print">
+      <summary>How the cost was measured</summary>
+      <ul>
+        <li>Daily cost exports from the Anthropic Console and the OpenAI usage dashboard, each filtered to the one API key the generation pipeline uses. Test and local keys are excluded.</li>
+        <li>Token costs only; no other billed features were used.</li>
+        <li>The Claude baseline starts Jun 12, when CSS Daily moved to three difficulties per mode, so both sides cover the same workload. Earlier days (one puzzle per mode, about $0.07 a day) are excluded.</li>
+        <li>GPT-5.6 Terra has been the default since Aug 12 with no override, so the whole OpenAI period ran on one model.</li>
+        <li>Both averages include one spike day (Claude: $1.14 on Aug 1; OpenAI: $0.32 on Nov 11). Leaving them out moves either average by less than a cent a day.</li>
+        <li>Nov 13 has no OpenAI charge in the export.</li>
+        <li>This compares cost only, not puzzle quality or retries per model.</li>
+      </ul>
+    </details>
+    <details class="fine-print">
+      <summary>Every month since launch, per puzzle</summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th scope="col">Period</th><th scope="col">Provider</th><th scope="col">Spend</th><th scope="col">Puzzles</th><th scope="col">Per puzzle</th><th scope="col">Per day</th></tr>
+          </thead>
+          <tbody>
+            {costPerPuzzle.map((row) => (
+              <tr><th scope="row">{row.period}</th><td>{row.provider}</td><td>{row.spend}</td><td>{row.puzzles}</td><td>{row.each}</td><td>{row.day}</td></tr>
+            ))}
+            <tr><th scope="row">Oct 28 – Dec</th><td colspan="5"><Copy text="[Ryan: rows from the provider portals]" /></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        June's jump is the browser check: rendering and retrying made each puzzle cost about 75% more, and the move to
+        three tiers a day multiplied the count.
+      </p>
+    </details>
+  </Section>
+
+  <Section id="calls" heading="Calls I made">
+    <p class="section-lede"><Copy text="[Ryan: an intro to this section, in your words]" /></p>
+    <div class="calls">
+      {calls.map((call) => (
+        <div class="call">
+          <span class="call-when">{call.when}</span>
+          <h3 class="call-title">{call.title}</h3>
+          <p>{call.text}</p>
+          {call.why && <p class="call-why"><Copy text={call.why} /></p>}
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <!-- Arc 2: Cloudflare -->
+  <Section id="cloudflare" heading="Moving to Cloudflare" kicker="Nov 10 – Dec 4, 2026 · 15 PRs">
+    <div class="prose">
+      <p>CSS Daily started as a static site on GitHub Pages, with a GitHub Actions bot committing each day's puzzles to the repo. That worked, until it didn't:</p>
+      <ul>
+        <li>One bot commit a day bloated the repo with data. Taking it out later deleted about 15,900 lines.</li>
+        <li>With no server runtime, there was no way to add accounts, saved results, ratings or play counts.</li>
+        <li>GitHub disables scheduled workflows in public repos after 60 days without activity. The bot's commits were what kept the cron alive, so ending them would have quietly ended generation too.</li>
+      </ul>
+      <p>
+        The goals: host on Cloudflare and stay on the free plan, move the data out of git, add a small runtime only
+        for the features that need one, and keep every step reversible.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Before</th><th scope="col">After</th></tr>
+        </thead>
+        <tbody>
+          {before_after.map((row) => (
+            <tr><th scope="row">{row.what}</th><td>{row.before}</td><td>{row.after}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="callout">
+      The key design point: static pages are served by Cloudflare's asset layer and never run Worker code. The Worker
+      only runs for real work, so ordinary page views cost nothing against the Workers request or CPU limits.
+    </p>
+
+    <ol class="phases">
+      {phases.map((phase) => (
+        <li class="phase">
+          <div class="phase-head">
+            <span class="phase-when">{phase.when}</span>
+            <h3 class="phase-title">{phase.title}</h3>
+            <span class="phase-prs">PRs {phase.prs}</span>
+          </div>
+          <ul>
+            {phase.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="cpu" heading="Let the logs decide" kicker="The free plan's 10 ms CPU limit drove three changes">
+    <div class="cpu">
+      <div class="cpu-row">
+        <span class="cpu-label">/api/plays, through the Astro adapter</span>
+        <span class="cpu-bar cpu-bar--over" style="--ms: 13"></span>
+        <span class="cpu-num">7–13 ms</span>
+      </div>
+      <div class="cpu-row">
+        <span class="cpu-label">The same endpoint, as a 4.6 KB plain Worker</span>
+        <span class="cpu-bar" style="--ms: 4"></span>
+        <span class="cpu-num">~4 ms</span>
+      </div>
+      <div class="cpu-row">
+        <span class="cpu-label">Free plan CPU limit per request</span>
+        <span class="cpu-bar cpu-bar--limit" style="--ms: 10"></span>
+        <span class="cpu-num">10 ms</span>
+      </div>
+    </div>
+    <div class="prose">
+      <p>
+        <strong>The reversal.</strong> Production logs showed the plays counter using 7–13 ms of CPU against the free
+        plan's 10 ms, because the framework adapter ran the whole Astro server for one endpoint. I removed the adapter,
+        went back to a fully static build, and wrote a 4.6 KB Worker for the API.
+      </p>
+      <p>
+        <strong>Sign-in.</strong> Better Auth requests measured 7–75 ms. I built the auth instance once per isolate
+        instead of per request, loaded the ~1.8 MB library only on <code>/api/auth/*</code>, and dropped token
+        encryption for tokens that were thrown away anyway. Then the account menu: every signed-out visitor was loading
+        the library just to learn "not signed in", so the Worker now answers that itself when there's no session cookie.
+      </p>
+      <p>
+        Cloudflare has no consumer sign-in product (Access is Zero Trust, billed per seat), so Better Auth on D1 was
+        the Cloudflare-native option. The privacy choices:
+      </p>
+      <ul>
+        <li>GitHub OAuth tokens are never stored. They're only needed once, to read the profile.</li>
+        <li>Sessions don't store IP address or user agent.</li>
+        <li>Players can delete their account from the UI, and each deletion writes a tombstone so a restore from backup can't bring it back.</li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="debugging" heading="The bug I didn't solve">
+    <div class="prose">
+      <p>
+        After sign-in shipped, GitHub sign-in failed in production with <code>invalid_code</code>. The logged error
+        showed GitHub returning <strong>429 "Access to this site has been restricted"</strong> on the token exchange.
+        I first suspected the per-isolate caching, then a missing User-Agent, and shipped a fix for the second. A later
+        independent review couldn't confirm either as the cause. The leading explanation is GitHub throttling, likely
+        from repeated sign-in testing or Cloudflare's shared outgoing IPs, but <strong>the exact trigger is
+        unproven</strong>. Sign-in has worked since.
+      </p>
+      <p>
+        What I took from it: read the logged error first, and don't ship fixes on theories you haven't confirmed.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="built" heading="How I built it">
+    <div class="prose">
+      <p>
+        With Claude Code, and later Codex. 151 of my 193 commits on this repo (78%) carry an AI co-author line,
+        including the retry loop. Every phase of the Cloudflare move went spec, then implementation plan, then an
+        independent review by a second model, then PRs with review rounds on each. 19 specs and plans live in the
+        repo next to the code.
+      </p>
+      <p><Copy text="[Ryan: one thing you decided, one the agent proposed and you kept, and one you overruled]" /></p>
+    </div>
+  </Section>
+
+  <Section id="players" heading="What players did with it">
+    <div class="prose">
+      <ul>
+        <li>Kevin Powell played it on his channel: <a href="https://www.youtube.com/watch?v=bwn1lIQUPLE" target="_blank" rel="noopener noreferrer">"Can I code up this UI in 10 minutes?"</a></li>
+        <li>Cassidy Williams speedran it the day after launch: <a href="https://www.youtube.com/watch?v=3Uct3cQ77Xo" target="_blank" rel="noopener noreferrer">"Speedrunning CSS on CSS Daily"</a>.</li>
+        <li>Josh W. Comeau, Bramus and Tony Alicea replied to the launch. Tony's note about semantic HTML turned into prompt guidance.</li>
+        <li>Mike Nikles wanted a Tailwind version to play with their team. It shipped ten days later.</li>
+        <li>The first outside PR, from runoncedev, was merged Mar 31.</li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="broken" heading="What's still broken">
+    <div class="prose">
+      <ul>
+        <li>"Keep Tweaking" can record a stale score, and players have flagged scoring itself (issues #3 and #4, open since April). Both fixes have to land before results are saved to accounts.</li>
+        <li>If only one of CSS or Tailwind fails, the run warns instead of failing. The fallback run three hours later retries what's missing, but nobody gets paged.</li>
+        <li>Four Tailwind days from the spring were never backfilled.</li>
+        <li>An outside PR adding a "view solution" option has been waiting since April. That feature is now on the plan below.</li>
+        <li>Attempt data only lives in Actions logs, which expire, so Jun 10 – Jul 25 is gone.</li>
+        <li>Sign-in requests still spike past 10 ms of CPU on cold isolates. No errors so far.</li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="next" heading="What I'm working on next" kicker="Plans, not shipped work. Order and scope may change.">
+    <div class="prose">
+      <p>
+        <strong>A feedback loop for the generator.</strong> The Cloudflare move made accounts possible. The next step
+        is using them to make the puzzles better over time:
+      </p>
+    </div>
+    <ol class="next-loop">
+      {nextLoop.map((item, index) => (
+        <li class="next-step">
+          <span class="next-num" aria-hidden="true">{index + 1}</span>
+          <div>
+            <h3 class="next-title">{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="prose">
+      <p>Guardrails around that loop:</p>
+      <ul>
+        <li>Examples are best-effort. If the lookup fails, generation runs as it does today, so a rating problem can never cause a missing day.</li>
+        <li>Each puzzle records which examples it came from, so I can measure whether examples raise approval or just make puzzles more alike.</li>
+        <li>The recent-puzzle fallback can be switched off on its own if it does make them more alike.</li>
+      </ul>
+      <p><strong>Smaller things for players:</strong></p>
+      <ul>
+        <li>See the official solution after submitting, ideally as a diff against your own attempt.</li>
+        <li>Font sizes as CSS variables in CSS mode, the way colors already work, enforced by a check in the generator rather than just asked for in the prompt.</li>
+        <li>Color hints for Tailwind mode, derived from the target's own classes so they're always exactly right.</li>
+        <li>The scoring and "Keep Tweaking" fixes above.</li>
+        <li>A Wordle-style emoji share grid, back in a clearer form after an earlier version confused people.</li>
+      </ul>
+      <p><strong>Further out:</strong></p>
+      <ul>
+        <li>A visual and UX refresh, including a much better mobile experience.</li>
+        <li>An opt-in gallery of player solutions, always rendered in a sandboxed frame. It shows solutions, not a leaderboard, since scores are computed in the browser and can't be verified.</li>
+        <li>Generation moves onto Cloudflare, with Workflows and Browser Rendering in place of the GitHub Actions job. New screenshots get compared against the current ones before switching.</li>
+        <li>Workers Paid ($5 a month) for comfortable CPU headroom on sign-in. It works on the free plan today, but with no margin.</li>
+      </ul>
+    </div>
+    <p class="credits">
+      Scoring adapted from Wes Bos and tolin.ski's open-source SynHax. Thanks to Kevin, Cassidy, Mike, runoncedev, and
+      every player who reported a bug.
+    </p>
+  </Section>
+  <div class="page-end"></div>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 3.5rem 1.5rem 0;
+  }
+
+  .page-hero-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-bottom: 2rem;
+    border-bottom: var(--border-width) solid var(--border-divider);
+  }
+
+  .crumbs {
+    font-family: var(--font-retro);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .crumbs a {
+    color: var(--text);
+  }
+
+  .page-title {
+    font-size: clamp(2.25rem, 7vw, 4rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .page-sub {
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    max-width: 60ch;
+    margin-bottom: 1.25rem;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .pull {
+    max-width: 60ch;
+    padding: 1rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    border-left: 6px solid var(--accent-primary);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated), var(--surface));
+  }
+
+  .pull p {
+    font-size: 1.125rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .pull cite {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-style: normal;
+    color: var(--text-soft);
+  }
+
+  .prose {
+    max-width: var(--prose-width);
+  }
+
+  .prose p,
+  .prose li {
+    font-size: 1.0625rem;
+  }
+
+  .prose p {
+    margin: 0 0 1.1em;
+  }
+
+  .prose ul {
+    padding-left: 1.2rem;
+    margin: 0 0 1.1em;
+  }
+
+  .prose li {
+    margin-bottom: 0.4em;
+  }
+
+  code {
+    font-size: 0.875em;
+    background: var(--muted);
+    padding: 0.1em 0.35em;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .tile {
+    padding: 1rem 1rem 1.1rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .tile-num {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .tile-label {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .tile-src {
+    display: block;
+    margin-top: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-soft);
+  }
+
+  .arc-note {
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .loop {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .loop-node {
+    position: relative;
+    padding: 0.8rem 0.75rem;
+    font-size: 0.875rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .loop-node b {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-retro);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .loop-node:not(:last-child)::after {
+    content: "\2192";
+    position: absolute;
+    top: 50%;
+    right: -0.68rem;
+    z-index: 2;
+    transform: translate(50%, -50%);
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .loop-node--q {
+    color: #121212;
+    background: var(--accent-primary);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 1.5rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+  }
+
+  .data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .data th,
+  .data td {
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--muted);
+  }
+
+  .data thead th {
+    font-family: var(--font-retro);
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--surface-subtle);
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  .data tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .data tbody tr:last-child th,
+  .data tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .fine-print {
+    max-width: var(--prose-width);
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: var(--border-width) dashed var(--border-divider);
+  }
+
+  .fine-print summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .fine-print ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .fine-print li,
+  .fine-print p {
+    font-size: 0.9375rem;
+    margin-top: 0.4rem;
+  }
+
+  .fine-print .table-wrap {
+    margin-top: 0.75rem;
+    box-shadow: none;
+  }
+
+  .section-lede {
+    max-width: var(--prose-width);
+    margin-bottom: 1.5rem;
+  }
+
+  .calls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .call {
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+  }
+
+  .call-when {
+    font-family: var(--font-retro);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .call-title {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+
+  .call p {
+    font-size: 0.9375rem;
+  }
+
+  .call-why {
+    margin-top: 0.6rem;
+  }
+
+  .callout {
+    max-width: var(--prose-width);
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    font-size: 1.0625rem;
+    color: #121212;
+    background: var(--accent-primary);
+    border: var(--border-width) solid var(--border-on-accent);
+    box-shadow: var(--shadow);
+  }
+
+  .phases {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phase {
+    padding: 1rem 1.25rem;
+    border: var(--border-width) solid var(--border);
+    border-top: none;
+    background: var(--surface);
+  }
+
+  .phase:first-child {
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .phase-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .phase-when,
+  .phase-prs {
+    font-family: var(--font-retro);
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .phase-prs {
+    margin-left: auto;
+  }
+
+  .phase-title {
+    font-size: 1.125rem;
+  }
+
+  .phase ul {
+    padding-left: 1.2rem;
+  }
+
+  .phase li {
+    font-size: 0.9688rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .cpu {
+    position: relative;
+    max-width: 44rem;
+    margin: 0 0 2rem;
+    padding: 1.25rem 1.25rem 0.5rem;
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+  }
+
+  .cpu-row {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .cpu-label {
+    font-size: 0.875rem;
+  }
+
+  .cpu-bar {
+    display: block;
+    height: 1.25rem;
+    width: calc(var(--ms) * 6%);
+    background: var(--success);
+    border: var(--border-width) solid var(--border);
+  }
+
+  .cpu-bar--over {
+    background: var(--danger);
+  }
+
+  .cpu-num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .cpu-bar--limit {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .next-loop {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .next-step {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: var(--border-width) dashed var(--border-divider);
+    background: var(--surface);
+  }
+
+  .next-num {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    font-family: var(--font-retro);
+    color: #121212;
+    background: var(--accent-secondary);
+    border: var(--border-width) solid var(--border-on-accent);
+  }
+
+  .next-title {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .next-step p {
+    font-size: 0.9rem;
+  }
+
+  .credits {
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
+  }
+
+  .page-end {
+    height: 4rem;
+  }
+
+  @media (max-width: 860px) {
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .loop {
+      grid-template-columns: 1fr;
+    }
+
+    .loop-node:not(:last-child)::after {
+      content: "\2193";
+      top: auto;
+      right: 50%;
+      bottom: -0.68rem;
+      transform: translate(50%, 50%);
+    }
+
+    .calls,
+    .next-loop {
+      grid-template-columns: 1fr;
+    }
+
+    .cpu-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .cpu-label {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
