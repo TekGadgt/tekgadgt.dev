@@ -421,7 +421,33 @@ const nextLoop = [
         independent review by a second model, then PRs with review rounds on each. 19 specs and plans live in the
         repo next to the code.
       </p>
-      <p><Copy text="[Ryan: one thing you decided, one the agent proposed and you kept, and one you overruled]" /></p>
+    </div>
+    <div class="calls">
+      <div class="call">
+        <span class="call-when">I decided</span>
+        <h3 class="call-title">Targets are real screenshots, never generated images</h3>
+        <p>
+          When the agent proposed moving target images to R2, I set the rule: "we generally want to screenshot the
+          actual challenge data rendered in browser via playwright. I don't like letting the AI generate an image from
+          scratch for something like this." A target always matches code that exists and scores correctly. That rule
+          set the new pipeline's order: render and screenshot, upload to R2, then write the row to D1.
+        </p>
+      </div>
+      <div class="call">
+        <span class="call-when">The agent proposed, I kept</span>
+        <h3 class="call-title">Drop the adapter for a small Worker (PR #30)</h3>
+        <p>
+          The agent traced the 7–13 ms to the Astro adapter running its whole app, router and 1.3 MB bundle for a
+          one-line database write, and proposed a static build with a hand-written Worker for <code>/api/*</code> and
+          cron. I kept it ("let's go back to static with a tightly scoped worker script") and added a consequence it
+          hadn't covered: a future solutions gallery can't mean one static page per submission. The gallery's design
+          became a static shell over a paginated Worker API.
+        </p>
+      </div>
+      <div class="call">
+        <span class="call-when">I overruled</span>
+        <p><Copy text="[Ryan: a stronger overrule example]" /></p>
+      </div>
     </div>
   </Section>
 
