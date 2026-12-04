@@ -6,7 +6,7 @@ import Copy from '../../components/shared/Copy.astro';
 
 const tiles = [
   { num: 'Daily', label: 'A new puzzle set every day since Mar 5, 2026', src: 'CSS and Tailwind, three tiers each' },
-  { num: '92%', label: 'fit the frame on the first try', src: '528 measured, Jul 26 – Oct 23' },
+  { num: '98%', label: 'fit the frame on the first try', src: '540 puzzles in the last 90 days' },
   { num: '−55%', label: 'generation cost per day after one measured switch', src: '$0.37 → $0.16 a day' },
   { num: '$0', label: 'hosting: Cloudflare Workers, D1 and R2 on the free plan', src: 'since Nov 11' },
 ];
@@ -217,8 +217,8 @@ const nextLoop = [
         if it's still broken on try four, the run fails instead of shipping garbage.
       </p>
       <p id="first-try">
-        In the run logs GitHub still kept when I measured (Jul 26 – Oct 23), <strong>92% of 528 puzzles fit on the
-        first try</strong>, and none had to ship over the size limit.
+        In the last 90 days of run logs (puzzles for Sep 6 – Dec 4), <strong>529 of 540 puzzles fit on the first
+        try (98%)</strong>. None needed more than two attempts, and none shipped over the size limit.
       </p>
     </div>
   </Section>
@@ -248,10 +248,11 @@ const nextLoop = [
         isn't locked to one vendor.
       </p>
       <p>
-        First-try fit moved too: <strong>71% → 97%</strong> across all tiers, and 37% → 94% on the hard tier. That
-        isn't a clean model comparison. The challenge-writing instructions stayed the same, but the output format
-        changed with the model, from XML tags to structured output. The windows are different lengths (90 puzzles
-        before, 432 after), and the first one skips Jul 29 – Aug 1, when the credits were running out.
+        First-try fit moved too: <strong>71% → 98%</strong> across all tiers (64 of 90 puzzles before, 664 of 678
+        since), and 37% → 95% on the hard tier. Retries fell from 0.37 per puzzle to 0.02. That isn't a clean model
+        comparison. The challenge-writing instructions stayed the same, but the output format changed with the model,
+        from XML tags to structured output. The windows are very different lengths, and the first one skips the
+        days in late July when the credits were running out.
       </p>
     </div>
     <details class="fine-print">
