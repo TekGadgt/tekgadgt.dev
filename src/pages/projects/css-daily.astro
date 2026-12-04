@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PageHero from '../../components/shared/PageHero.astro';
 import Section from '../../components/shared/Section.astro';
 import Chip from '../../components/shared/Chip.astro';
 import Copy from '../../components/shared/Copy.astro';
@@ -146,29 +147,20 @@ const nextLoop = [
   title="CSS Daily — Ryan McGovern"
   description="Case study: an AI writes a CSS puzzle every day, the pipeline checks it in a real browser, and the whole thing runs on Cloudflare's free plan."
 >
-  <header class="page-hero">
-    <div class="page-hero-inner">
-      <p class="crumbs"><a href="/projects/">Projects</a> / CSS Daily</p>
-      <h1 class="page-title">CSS Daily</h1>
-      <p class="page-sub">
-        Wordle, but for CSS. An AI writes new puzzles every morning, in plain CSS and Tailwind, and every one has to
-        prove it fits before it ships. Players rebuild the target in the browser and get scored on structure and visual
-        match.
-      </p>
-      <div class="meta-row">
-        <Chip label="Live · cssdaily.dev" variant="success" href="https://cssdaily.dev" />
-        <Chip label="Source on GitHub" href="https://github.com/TekGadgt/cssdaily.dev" />
-        <Chip label="Since Mar 5, 2026" />
-        <Chip label="Astro · React" />
-        <Chip label="Playwright" />
-        <Chip label="Cloudflare Workers · D1 · R2" />
-      </div>
-      <blockquote class="pull">
-        <p>Watched March MadCSS and thought "what if we could do this every day?" So I built it. In a day.</p>
-        <cite>Me, on Bluesky, Mar 7</cite>
-      </blockquote>
+  <PageHero title="CSS Daily" crumb={{ label: 'Projects', href: '/projects/' }} sub="Wordle, but for CSS. An AI writes new puzzles every morning, in plain CSS and Tailwind, and every one has to prove it fits before it ships. Players rebuild the target in the browser and get scored on structure and visual match.">
+    <div class="meta-row">
+      <Chip label="Live · cssdaily.dev" variant="success" href="https://cssdaily.dev" />
+      <Chip label="Source on GitHub" href="https://github.com/TekGadgt/cssdaily.dev" />
+      <Chip label="Since Mar 5, 2026" />
+      <Chip label="Astro · React" />
+      <Chip label="Playwright" />
+      <Chip label="Cloudflare Workers · D1 · R2" />
     </div>
-  </header>
+    <blockquote class="pull">
+      <p>Watched March MadCSS and thought "what if we could do this every day?" So I built it. In a day.</p>
+      <cite>Me, on Bluesky, Mar 7</cite>
+    </blockquote>
+  </PageHero>
 
   <Section id="glance" heading="At a glance">
     <div class="tiles">
@@ -541,40 +533,11 @@ const nextLoop = [
 </BaseLayout>
 
 <style>
-  .page-hero {
-    padding: 3.5rem 1.5rem 0;
-  }
 
-  .page-hero-inner {
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding-bottom: 2rem;
-    border-bottom: var(--border-width) solid var(--border-divider);
-  }
 
-  .crumbs {
-    font-family: var(--font-retro);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 1rem;
-  }
 
-  .crumbs a {
-    color: var(--text);
-  }
 
-  .page-title {
-    font-size: clamp(2.25rem, 7vw, 4rem);
-    letter-spacing: -0.03em;
-    margin-bottom: 1rem;
-  }
 
-  .page-sub {
-    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-    max-width: 60ch;
-    margin-bottom: 1.25rem;
-  }
 
   .meta-row {
     display: flex;

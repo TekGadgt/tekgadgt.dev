@@ -32,8 +32,9 @@ Anything only Ryan can supply is written as `[Ryan: …]` in content and renders
    - Arc 1: the generation loop, the per-day cost switch, and "Calls I made" (left for Ryan).
    - Arc 2: Moving to Cloudflare, from the breakdown: the before/after table, the phases, the CPU-driven reversal, privacy, reversibility, and the debugging story with its uncertainty kept.
    - "What I'm working on next" (from Ryan's what's-next notes): the feedback loop with its guardrails, then player-facing improvements, then further out. Labelled as plans whose order and scope may change; everything above it is shipped work.
-3. **`/work` becomes `/projects`** (Ryan, 2026-12-04).
-   - Projects only: the four homepage picks first, then the rest in a compact list, then the button wall.
+3. **`/work` becomes `/projects`** (Ryan, 2026-12-04). Done.
+   - The CSS Daily case-study card, then the featured projects ("Highlights"), then everything else in a compact list. The button wall already lives in the footer.
+   - The Projects singleton is the single source: featured projects also fill the homepage's "Also built", with new "What it proves", chips and case-study fields.
    - Experience and community leave the page; the homepage is their single home. Delete the unused `community` singleton.
    - `public/_redirects` 301s `/work/` to `/projects/`, and the nav's "Work" becomes "Projects".
 4. **`/ai`.** Structure from the mock. Copy is Ryan's. The trust boundary works as it actually does. The reach map comes from a read-only survey of `hermesbox`. The box is being backed up and cleared for T3 or herdr remote, so the map describes the setup that replaces Hermes, with placeholders until it exists.

@@ -187,46 +187,6 @@
     }
   ],
   "beforeCode": "Phone repair, retail (briefly a store manager), then tech support at a web host. I got into this by taking things apart.",
-  "alsoBuilt": [
-    {
-      "name": "Iris",
-      "body": "Whiteboard photo to Markdown checklist, in Obsidian. If the model guesses at structure, you see a footnote saying why. If it can't read something, it goes in an \"unparsed\" list instead of being made up.",
-      "url": "https://github.com/TekGadgt/Iris",
-      "tags": [
-        "v1.0.2",
-        "Vision",
-        "43 tests"
-      ]
-    },
-    {
-      "name": "Leagues relic picker",
-      "body": "Turns a game's 128×96 region grid into a real vector map. Coastlines get smoothed; shared borders stay straight so neighboring regions still fit together.",
-      "url": "https://relics.runetools.lol",
-      "tags": [
-        "Live",
-        "Maps from data"
-      ]
-    },
-    {
-      "name": "Agent lab",
-      "body": "YOLOharness and yfere: where I try letting agents do more, and write down what's still broken.",
-      "url": "https://github.com/TekGadgt-Org",
-      "tags": [
-        "Experiments",
-        "Sandboxing"
-      ]
-    },
-    {
-      "name": "A shooter on a hologram",
-      "body": "Multiplayer Three.js FPS with server-side hit checks, ported to a Looking Glass holographic display for HR DevFest.",
-      "url": "https://web-fps-game.onrender.com/",
-      "tags": [
-        "Demo",
-        "Three.js",
-        "WebXR"
-      ]
-    }
-  ],
   "roomsKicker": "\"Bring a project or just bring yourself.\"",
   "rooms": [
     {

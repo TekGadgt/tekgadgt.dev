@@ -14,8 +14,9 @@ Personal portfolio and developer site for Ryan McGovern. Built with Astro and ma
 
 | Route | Description |
 | :--- | :--- |
-| `/` | Homepage |
-| `/work` | Experience timeline and projects |
+| `/` | Homepage: the climb, work history, rooms I run |
+| `/projects` | Projects, highlights first (`/work` redirects here) |
+| `/projects/css-daily` | CSS Daily case study |
 | `/blog` | Blog index and posts |
 | `/about` | About page |
 | `/now` | What I'm up to right now |

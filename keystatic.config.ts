@@ -163,18 +163,6 @@ export default config({
           { label: 'Read the long version', itemLabel: (props) => props.fields.title.value || 'New card' }
         ),
         beforeCode: fields.text({ label: 'Before code (work history footnote)', multiline: true }),
-        alsoBuilt: fields.array(
-          fields.object({
-            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
-            body: fields.text({ label: 'What it proves', multiline: true }),
-            url: fields.text({ label: 'URL' }),
-            tags: fields.array(fields.text({ label: 'Tag' }), {
-              label: 'Tags (first is highlighted)',
-              itemLabel: (props) => props.value || 'New tag',
-            }),
-          }),
-          { label: 'Also built', itemLabel: (props) => props.fields.name.value || 'New project' }
-        ),
         roomsKicker: fields.text({ label: 'Rooms intro' }),
         rooms: fields.array(
           fields.object({
@@ -243,44 +231,30 @@ export default config({
               fields.text({ label: 'Tag' }),
               { label: 'Tech Tags', itemLabel: (props) => props.value || 'New Tag' }
             ),
+            proves: fields.text({
+              label: 'What it proves',
+              description: 'Shown instead of the description on featured cards.',
+              multiline: true,
+            }),
+            chips: fields.array(fields.text({ label: 'Chip' }), {
+              label: 'Highlight chips (first is green)',
+              itemLabel: (props) => props.value || 'New chip',
+            }),
+            caseStudy: fields.text({ label: 'Case study URL', description: 'e.g. /projects/css-daily/' }),
             image: fields.image({
               label: 'Image',
               directory: 'public/images/projects',
               publicPath: '/images/projects/',
             }),
-            featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
+            featured: fields.checkbox({
+              label: 'Featured',
+              description: 'Shown under "Also built" on the homepage and first on /projects.',
+              defaultValue: false,
+            }),
           }),
           {
             label: 'Projects',
             itemLabel: (props) => props.fields.name.value || 'New Project',
-          }
-        ),
-      },
-    }),
-    community: singleton({
-      label: 'Community',
-      path: 'src/content/community',
-      format: { data: 'json' },
-      schema: {
-        items: fields.array(
-          fields.object({
-            orgName: fields.text({ label: 'Organization', validation: { isRequired: true } }),
-            role: fields.text({ label: 'Role' }),
-            description: fields.text({ label: 'Description', multiline: true }),
-            url: fields.url({ label: 'URL' }),
-            status: fields.select({
-              label: 'Status',
-              options: [
-                { label: 'Active', value: 'active' },
-                { label: 'Past', value: 'past' },
-              ],
-              defaultValue: 'active',
-            }),
-            featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
-          }),
-          {
-            label: 'Community Roles',
-            itemLabel: (props) => props.fields.orgName.value || 'New Role',
           }
         ),
       },

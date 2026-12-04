@@ -1,0 +1,58 @@
+---
+interface Props {
+  title: string;
+  sub?: string;
+  crumb?: { label: string; href: string };
+}
+
+const { title, sub, crumb } = Astro.props;
+---
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    {crumb && <p class="crumbs"><a href={crumb.href}>{crumb.label}</a> / {title}</p>}
+    <h1 class="page-title">{title}</h1>
+    {sub && <p class="page-sub">{sub}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-hero {
+    padding: 3.5rem 1.5rem 0;
+  }
+
+  .page-hero-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-bottom: 2rem;
+    border-bottom: var(--border-width) solid var(--border-divider);
+  }
+
+  .crumbs {
+    font-family: var(--font-retro);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .crumbs a {
+    color: var(--text);
+  }
+
+  .page-title {
+    font-size: clamp(2.25rem, 7vw, 4rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .page-sub {
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    max-width: 60ch;
+  }
+
+  .page-sub:not(:last-child) {
+    margin-bottom: 1.25rem;
+  }
+</style>

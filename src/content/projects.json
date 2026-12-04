@@ -1,6 +1,69 @@
 {
   "items": [
     {
+      "name": "Iris",
+      "description": "Iris turns photos of whiteboard to-do lists into Markdown checklists, appended to a per-day file in your vault.",
+      "url": "https://github.com/TekGadgt/Iris",
+      "techTags": [
+        "TypeScript",
+        "Claude API",
+        "OpenAI API",
+        "Obsidian.md"
+      ],
+      "featured": true,
+      "proves": "Whiteboard photo to Markdown checklist, in Obsidian. If the model guesses at structure, you see a footnote saying why. If it can't read something, it goes in an \"unparsed\" list instead of being made up.",
+      "chips": [
+        "v1.0.2",
+        "Vision",
+        "43 tests"
+      ]
+    },
+    {
+      "name": "Leagues Relic Picker",
+      "description": "OSRS Leagues relic planning tool.",
+      "url": "https://relics.runetools.lol/",
+      "techTags": [
+        "Astro"
+      ],
+      "featured": true,
+      "proves": "Turns a game's 128×96 region grid into a real vector map. Coastlines get smoothed; shared borders stay straight so neighboring regions still fit together.",
+      "chips": [
+        "Live",
+        "Maps from data"
+      ]
+    },
+    {
+      "name": "Agent lab",
+      "description": "Experiments in letting agents do more, in their own GitHub org.",
+      "url": "https://github.com/TekGadgt-Org",
+      "techTags": [
+        "Agents",
+        "Sandboxing"
+      ],
+      "proves": "YOLOharness and yfere: where I try letting agents do more, and write down what's still broken.",
+      "chips": [
+        "Experiments",
+        "Sandboxing"
+      ],
+      "featured": true
+    },
+    {
+      "name": "A shooter on a hologram",
+      "description": "Doom-inspired multiplayer FPS in the browser.",
+      "url": "https://web-fps-game.onrender.com/",
+      "techTags": [
+        "Three.js",
+        "JavaScript"
+      ],
+      "featured": true,
+      "proves": "Multiplayer Three.js FPS with server-side hit checks, ported to a Looking Glass holographic display for HR DevFest.",
+      "chips": [
+        "Demo",
+        "Three.js",
+        "WebXR"
+      ]
+    },
+    {
       "name": "YOLOharness",
       "description": "A container-first CLI for running an AI coding agent inside a bounded, disposable Docker workspace.",
       "url": "https://github.com/TekGadgt-Org/YOLOharness",
@@ -10,7 +73,7 @@
         "CLI Security",
         "Adversarial Testing"
       ],
-      "featured": true
+      "featured": false
     },
     {
       "name": "yfere",
@@ -23,22 +86,25 @@
         "Zod",
         "Yaml"
       ],
-      "featured": true
+      "featured": false
     },
     {
       "name": "cssdaily.dev",
       "description": "Interactive daily CSS challenges with a live editor and Tailwind variant.",
       "url": "https://cssdaily.dev",
       "techTags": [
-        "JavaScript",
         "TypeScript",
-        "Claude API",
-        "Tailwind",
         "Astro",
-        "GitHub Actions",
-        "React"
+        "React",
+        "Tailwind",
+        "Playwright",
+        "OpenAI API",
+        "Cloudflare Workers",
+        "D1",
+        "R2"
       ],
-      "featured": true
+      "featured": false,
+      "caseStudy": "/projects/css-daily/"
     },
     {
       "name": "Job Application Pipeline",
@@ -49,18 +115,6 @@
         "Pydantic",
         "Claude Agent SDK",
         "OpenAI Codex"
-      ],
-      "featured": false
-    },
-    {
-      "name": "Iris",
-      "description": "Iris turns photos of whiteboard to-do lists into Markdown checklists, appended to a per-day file in your vault.",
-      "url": "https://github.com/TekGadgt/Iris",
-      "techTags": [
-        "TypeScript",
-        "Claude API",
-        "OpenAI API",
-        "Obsidian.md"
       ],
       "featured": false
     },
@@ -110,25 +164,6 @@
         "Javascript",
         "github actions",
         "github api"
-      ],
-      "featured": false
-    },
-    {
-      "name": "Leagues Relic Picker",
-      "description": "OSRS Leagues relic planning tool.",
-      "url": "https://relics.runetools.lol/",
-      "techTags": [
-        "Astro"
-      ],
-      "featured": false
-    },
-    {
-      "name": "Web FPS Game",
-      "description": "Doom-inspired multiplayer FPS in the browser.",
-      "url": "https://web-fps-game.onrender.com/",
-      "techTags": [
-        "Three.js",
-        "JavaScript"
       ],
       "featured": false
     },

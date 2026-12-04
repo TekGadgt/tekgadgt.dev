@@ -8,7 +8,7 @@ test('opens http(s) links in a new tab', () => {
 });
 
 test('keeps site, anchor and mailto links in place', () => {
-  for (const url of ['/work/css-daily/', '#rooms', 'mailto:ryan@tekgadgt.com', '', null, undefined]) {
+  for (const url of ['/projects/css-daily/', '#rooms', 'mailto:ryan@tekgadgt.com', '', null, undefined]) {
     assert.deepEqual(externalLinkProps(url), {});
   }
 });

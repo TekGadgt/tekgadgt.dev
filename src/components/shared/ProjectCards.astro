@@ -1,0 +1,44 @@
+---
+import Card from './Card.astro';
+import Chip from './Chip.astro';
+import Copy from './Copy.astro';
+
+interface Project {
+  name: string;
+  description?: string | null;
+  proves?: string | null;
+  url?: string | null;
+  chips?: readonly string[];
+}
+
+const { projects } = Astro.props as { projects: readonly Project[] };
+---
+
+<div class="project-cards">
+  {projects.map((project) => (
+    <Card href={project.url || null} title={project.name}>
+      {(project.proves || project.description) && (
+        <p class="card-text"><Copy text={project.proves || project.description} /></p>
+      )}
+      {(project.chips ?? []).length > 0 && (
+        <div class="card-tags">
+          {project.chips!.map((chip, index) => <Chip label={chip} variant={index === 0 ? 'success' : 'default'} />)}
+        </div>
+      )}
+    </Card>
+  ))}
+</div>
+
+<style>
+  .project-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .project-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

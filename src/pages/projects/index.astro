@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PageHero from '../../components/shared/PageHero.astro';
+import Section from '../../components/shared/Section.astro';
+import Card from '../../components/shared/Card.astro';
+import Chip from '../../components/shared/Chip.astro';
+import Copy from '../../components/shared/Copy.astro';
+import ProjectCards from '../../components/shared/ProjectCards.astro';
+import { reader } from '../../lib/reader';
+import { externalLinkProps } from '../../lib/links';
+
+const [projects, homepage] = await Promise.all([
+  reader.singletons.projects.read(),
+  reader.singletons.homepage.read(),
+]);
+const items = projects?.items ?? [];
+const featured = items.filter((project) => project.featured);
+const rest = items.filter((project) => !project.featured);
+const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.startsWith('/projects/'));
+---
+
+<BaseLayout title="Projects — Ryan McGovern" description="Things Ryan McGovern has built, starting with the CSS Daily case study.">
+  <PageHero title="Projects" sub="Things I've built, starting with the one I'd show you first." />
+
+  {caseStudies.length > 0 && (
+    <Section id="case-study" heading="Case study">
+      <div class="case-studies">
+        {caseStudies.map((read) => (
+          <Card href={read.url} eyebrow={read.eyebrow} title={read.title} featured={read.featured} size="feature">
+            {read.body && <p class="card-text"><Copy text={read.body} /></p>}
+            {read.tags.length > 0 && (
+              <div class="card-tags">
+                {read.tags.map((tag) => <Chip label={tag} variant={tag === 'Live' ? 'success' : 'default'} />)}
+              </div>
+            )}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {featured.length > 0 && (
+    <Section id="highlights" heading="Highlights">
+      <ProjectCards projects={featured} />
+    </Section>
+  )}
+
+  {rest.length > 0 && (
+    <Section id="everything-else" heading="Everything else">
+      <ul class="rows">
+        {rest.map((project) => (
+          <li class="row">
+            <div class="row-top">
+              {project.url ? (
+                <a class="row-title" href={project.url} {...externalLinkProps(project.url)}>{project.name}</a>
+              ) : (
+                <span class="row-title">{project.name}</span>
+              )}
+              {project.caseStudy && <a class="row-case" href={project.caseStudy}>Case study →</a>}
+            </div>
+            {project.description && <p class="row-text"><Copy text={project.description} /></p>}
+            {project.techTags.length > 0 && (
+              <div class="row-tags">
+                {project.techTags.map((tag) => <Chip label={tag} />)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+  <div class="page-end"></div>
+</BaseLayout>
+
+<style>
+  .case-studies {
+    max-width: 40rem;
+  }
+
+  .rows {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    padding: var(--row-pad-y) var(--row-pad-x);
+    border: var(--border-width) solid var(--border);
+    border-top: none;
+    background: var(--surface);
+  }
+
+  .row:first-child {
+    border-top: var(--border-width) solid var(--border);
+  }
+
+  .row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-title {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    color: var(--text);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  a.row-title:hover {
+    color: var(--link-hover);
+  }
+
+  .row-case {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .row-text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--text-soft);
+  }
+
+  .row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .page-end {
+    height: 4rem;
+  }
+</style>
