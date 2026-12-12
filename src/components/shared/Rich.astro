@@ -1,0 +1,15 @@
+---
+// Renders a Keystatic rich-text field (fields.markdoc.inline). Pass `inline` where
+// the field fills a heading, cite or list item, so a single paragraph loses its <p>.
+import type { Node } from '@markdoc/markdoc';
+import { renderRich } from '../../lib/rich';
+
+interface Props {
+  value?: { node: Node } | null;
+  inline?: boolean;
+}
+
+const html = renderRich(Astro.props.value?.node, { inline: Astro.props.inline });
+---
+
+<Fragment set:html={html} />

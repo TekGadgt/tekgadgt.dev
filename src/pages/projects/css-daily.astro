@@ -4,199 +4,49 @@ import PageHero from '../../components/shared/PageHero.astro';
 import Section from '../../components/shared/Section.astro';
 import Chip from '../../components/shared/Chip.astro';
 import Copy from '../../components/shared/Copy.astro';
+import Rich from '../../components/shared/Rich.astro';
+import { reader } from '../../lib/reader';
 
-const tiles = [
-  { num: 'Daily', label: 'A new puzzle set every day since Mar 5, 2026', src: 'CSS and Tailwind, three tiers each' },
-  { num: '98%', label: 'fit the frame on the first try', src: '540 puzzles in the last 90 days' },
-  { num: '−55%', label: 'generation cost per day after one measured switch', src: '$0.37 → $0.16 a day' },
-  { num: '$0', label: 'hosting: Cloudflare Workers, D1 and R2 on the free plan', src: 'since Nov 11' },
-];
-
-const loop = [
-  { step: 'Generate', text: "The model writes a puzzle for today's tier." },
-  { step: 'Render', text: 'Playwright loads it in a real browser.' },
-  { step: 'Measure', text: "Read the component's actual width and height." },
-  { step: 'Fits 520×320?', text: 'Compare against the frame.', question: true },
-  { step: 'Ship', text: 'Screenshot first, then the data, then deploy.' },
-];
-
-const costDaily = [
-  { metric: 'Average cost per day', claude: '$0.370', openai: '$0.163', change: '−$0.207 (−56%)' },
-  { metric: 'Median cost per day', claude: '$0.348', openai: '$0.159', change: '−$0.189 (−54%)' },
-  { metric: 'Annualized', claude: '~$135', openai: '~$59', change: '~$75 saved a year' },
-  { metric: 'Period measured', claude: 'Jun 12 – Aug 12 (60 days)', openai: 'Aug 13 – Dec 3 (112 days)', change: '' },
-  { metric: 'Total spend in period', claude: '$22.18', openai: '$18.22', change: '' },
-];
-
-const costPerPuzzle = [
-  { period: 'Mar 5–31', provider: 'Anthropic', spend: '$1.53', puzzles: '42', each: '3.6¢', day: '6¢' },
-  { period: 'Apr', provider: 'Anthropic', spend: '$2.28', puzzles: '57', each: '4.0¢', day: '8¢' },
-  { period: 'May', provider: 'Anthropic', spend: '$2.32', puzzles: '61', each: '3.8¢', day: '7¢' },
-  { period: 'Jun', provider: 'Anthropic', spend: '$8.94', puzzles: '132', each: '6.8¢', day: '30¢' },
-  { period: 'Jul', provider: 'Anthropic', spend: '$9.40', puzzles: '186', each: '5.1¢', day: '30¢' },
-  { period: 'Aug 1–12', provider: 'Anthropic', spend: '$4.73', puzzles: '72', each: '6.6¢', day: '39¢' },
-  { period: 'Aug 13–31', provider: 'OpenAI', spend: '$3.14', puzzles: '114', each: '2.8¢', day: '17¢' },
-  { period: 'Sep', provider: 'OpenAI', spend: '$4.99', puzzles: '180', each: '2.8¢', day: '17¢' },
-  { period: 'Oct', provider: 'OpenAI', spend: '$4.93', puzzles: '186', each: '2.7¢', day: '16¢' },
-  { period: 'Nov', provider: 'OpenAI', spend: '$4.69', puzzles: '180', each: '2.6¢', day: '16¢' },
-  { period: 'Dec 1–3', provider: 'OpenAI', spend: '$0.46', puzzles: '18', each: '2.6¢', day: '15¢' },
-];
-
-const calls = [
-  {
-    title: "Score what's right, not what looks close",
-    when: 'Jun 12',
-    text: 'Pure pixel diff rewarded "looks close" over "got it right", which felt wrong for a CSS practice tool. Scoring now blends element-by-element overlap with the pixel diff.',
-    why: '[Ryan: the 60/40 weighting, in your words]',
-  },
-  {
-    title: 'Make the model look at what it made',
-    when: 'Jun 10',
-    text: 'Instead of describing the frame harder, render the puzzle, measure it, and hand the model the real numbers.',
-    why: '[Ryan: why four tries, in your words]',
-  },
-  {
-    title: 'A slightly clipped puzzle beats a missing day',
-    when: 'Jun 10',
-    text: "After four tries, ship the last attempt with a warning. This applies to size only, and it hasn't triggered once since the logs begin.",
-    why: '[Ryan: the reasoning, in your words]',
-  },
-  {
-    title: 'Screenshot before data',
-    when: 'Jun 11',
-    text: 'Write the target image first, so a half-finished run can never publish a puzzle with nothing to match.',
-    why: '',
-  },
-  {
-    title: 'No silent fallback between providers',
-    when: 'Aug 12',
-    text: 'If the configured model fails, the run fails loudly. It never quietly switches to a different model and keeps going.',
-    why: '',
-  },
-  {
-    title: 'My own input is untrusted too',
-    when: 'Aug 1',
-    text: 'The manual backfill date goes through an environment variable and gets validated before use, so a typo can\'t turn into a script injection.',
-    why: '',
-  },
-];
-
-const before_after = [
-  { what: 'DNS', before: 'DigitalOcean', after: 'Cloudflare' },
-  { what: 'Hosting', before: 'GitHub Pages', after: 'Cloudflare Workers static assets' },
-  { what: 'Challenge data', before: 'JSON committed to the repo', after: 'D1 (SQLite)' },
-  { what: 'Target images', before: 'Committed to the repo', after: 'R2 behind a CDN, content-hashed names, cached forever' },
-  { what: 'Build', before: 'Read files from the repo', after: 'Pulls a D1 snapshot; every page still prerendered' },
-  { what: 'Scheduling', before: 'GitHub cron', after: 'Cloudflare Cron Trigger dispatches the workflows; GitHub cron stays as a fallback' },
-  { what: 'Server code', before: 'None', after: 'One small Worker, only for /api/*, unmatched paths and cron' },
-  { what: 'Accounts', before: 'None', after: 'Better Auth on D1, GitHub sign-in only' },
-  { what: 'Backups', before: 'Git history', after: 'Weekly private R2 backup of D1 and every image, with checksums and a restore rehearsal' },
-];
-
-const phases = [
-  {
-    when: 'Nov 10–11',
-    title: 'DNS, then hosting',
-    prs: '#21, #22',
-    items: [
-      'Moved the zone to Cloudflare first, with no hosting change, so DNS and hosting risks never mixed.',
-      'Deployed to Workers alongside GitHub Pages, with a hosting smoke check (16 of 16 passing on the preview).',
-      'Cut over with a Worker route. Pages stayed published as the rollback; deleting the route reverts.',
-      "Security review: dropped a third-party deploy action that would have received the API token, and ran the lockfile-pinned wrangler directly.",
-    ],
-  },
-  {
-    when: 'Nov 11–12',
-    title: 'Data out of git',
-    prs: '#24 – #26, #28',
-    items: [
-      'D1 schema and a checksum-verified import of every historical challenge and image.',
-      'The generator publishes to R2, then D1, then dispatches the deploy. No more bot commits.',
-      'A weekly private backup that restores itself into a throwaway database and checks the row count, so every stored backup is known to restore.',
-      'A rollback path back to the old repo layout, rehearsed before the repo data was deleted (−15,889 lines).',
-    ],
-  },
-  {
-    when: 'Nov 12',
-    title: 'Runtime, cron, sign-in',
-    prs: '#27, #29 – #34',
-    items: [
-      "A Cloudflare Cron Trigger dispatches generation. GitHub's cron runs three hours later as a safe fallback, and generation skips anything already published.",
-      'An anonymous plays counter (mode, date and difficulty; no IP, no user id) behind a rate limiter.',
-      'GitHub sign-in with Better Auth on D1.',
-    ],
-  },
-  {
-    when: 'Dec 4',
-    title: 'Review hardening',
-    prs: '#35',
-    items: [
-      'A second-model review of the auth work found five should-fix items. All five are done, including writing the deletion tombstone before deleting the account, and a restore runbook that re-applies deletions.',
-    ],
-  },
-];
-
-const nextLoop = [
-  { title: 'Results saved to accounts', text: 'Signed-in players keep their history across devices. Anonymous play keeps working exactly as it does now, saved on the device.' },
-  { title: 'Thumbs up or down on each challenge', text: "Only after a real result. A vote can change but can't be stuffed: one row per player per challenge, and totals are always counted from those rows, never kept as a running tally." },
-  { title: 'Highly rated challenges become examples', text: "Ranked by a confidence-adjusted score (Wilson lower bound), so one lucky 👍 doesn't outrank 9 of 10. Traffic is low, so without enough votes the generator falls back to recent challenges. Disliked ones are never used." },
-];
+const page = await reader.singletons.cssDaily.read();
+if (!page) throw new Error('Missing src/content/cssDaily.json');
 ---
 
-<BaseLayout
-  title="CSS Daily — Ryan McGovern"
-  description="Case study: an AI writes a CSS puzzle every day, the pipeline checks it in a real browser, and the whole thing runs on Cloudflare's free plan."
->
-  <PageHero title="CSS Daily" crumb={{ label: 'Projects', href: '/projects/' }} sub="Wordle, but for CSS. An AI writes new puzzles every morning, in plain CSS and Tailwind, and every one has to prove it fits before it ships. Players rebuild the target in the browser and get scored on structure and visual match.">
+<BaseLayout title={`${page.title} — Ryan McGovern`} description={page.metaDescription}>
+  <PageHero title={page.title} crumb={{ label: 'Projects', href: '/projects/' }} sub={page.sub}>
     <div class="meta-row">
-      <Chip label="Live · cssdaily.dev" variant="success" href="https://cssdaily.dev" />
-      <Chip label="Source on GitHub" href="https://github.com/TekGadgt/cssdaily.dev" />
-      <Chip label="Since Mar 5, 2026" />
-      <Chip label="Astro · React" />
-      <Chip label="Playwright" />
-      <Chip label="Cloudflare Workers · D1 · R2" />
+      {page.heroChips.map((chip) => (
+        <Chip label={chip.label} variant={chip.live ? 'success' : undefined} href={chip.url || undefined} />
+      ))}
     </div>
-    <blockquote class="pull">
-      <p>Watched March MadCSS and thought "what if we could do this every day?" So I built it. In a day.</p>
-      <cite>Me, on Bluesky, Mar 7</cite>
-    </blockquote>
+    {page.quote && (
+      <blockquote class="pull">
+        <p><Copy text={page.quote} /></p>
+        {page.quoteCite && <cite>{page.quoteCite}</cite>}
+      </blockquote>
+    )}
   </PageHero>
 
-  <Section id="glance" heading="At a glance">
+  <Section id="glance" heading={page.glanceHeading}>
     <div class="tiles">
-      {tiles.map((tile) => (
+      {page.tiles.map((tile) => (
         <div class="tile">
           <span class="tile-num">{tile.num}</span>
           <span class="tile-label">{tile.label}</span>
-          <span class="tile-src">{tile.src}</span>
+          <span class="tile-src">{tile.source}</span>
         </div>
       ))}
     </div>
-    <p class="arc-note">
-      Two stories below: <a href="#loop">teaching the pipeline to check its own output</a>, and{' '}
-      <a href="#cloudflare">moving the whole thing onto Cloudflare</a>. Plans are kept separate, in{' '}
-      <a href="#next">what I'm working on next</a>.
-    </p>
+    <p class="arc-note"><Rich value={page.glanceNote} inline /></p>
   </Section>
 
   <!-- Arc 1: generation -->
-  <Section id="problem" heading="Models can't see their own CSS">
-    <div class="prose">
-      <p>
-        Every puzzle has to fit a 520×320 frame. The model writes the HTML and CSS, but it never sees what that
-        renders to, so early on, puzzles spilled out of the frame. On Mar 8 one did, in public. I tightened the prompt
-        that day, and again on Mar 17.
-      </p>
-      <p>
-        Prompts helped. The fix that stuck wasn't a cleverer prompt, though. It was making the pipeline look at what
-        the model made.
-      </p>
-    </div>
+  <Section id="problem" heading={page.problemHeading}>
+    <div class="prose"><Rich value={page.problem} /></div>
   </Section>
 
-  <Section id="loop" heading="The loop" kicker="Scheduled daily. On a normal day, nobody presses anything.">
+  <Section id="loop" heading={page.loopSection.heading} kicker={page.loopSection.kicker}>
     <ol class="loop">
-      {loop.map((node) => (
+      {page.loop.map((node) => (
         <li class:list={['loop-node', node.question && 'loop-node--q']}>
           <b>{node.step}</b>{' '}
           {node.text}
@@ -204,96 +54,60 @@ const nextLoop = [
       ))}
     </ol>
     <div class="prose">
-      <p>
-        <strong>Too big?</strong> The measured size goes back to the model in the same conversation, next to the limit
-        (560×258 against a max of 520×320, say). Up to four tries. After that it ships the last try with a warning,
-        because a slightly clipped puzzle beats a missing day. A cut-off or unparseable answer gets its own retry, but
-        if it's still broken on try four, the run fails instead of shipping garbage.
-      </p>
-      <p id="first-try">
-        In the last 90 days of run logs (puzzles for Sep 6 – Dec 4), <strong>529 of 540 puzzles fit on the first
-        try (98%)</strong>. None needed more than two attempts, and none shipped over the size limit.
-      </p>
+      <Rich value={page.loopBody} />
+      <div id="first-try"><Rich value={page.firstTry} /></div>
     </div>
   </Section>
 
-  <Section id="cost" heading="One switch, measured" kicker="Claude Sonnet 4.6 → GPT-5.6 Terra, Aug 12">
-    <div class="prose">
-      <p>
-        On Aug 12 I put generation behind a provider setting and moved it from Claude Sonnet 4.6 to GPT-5.6 Terra,
-        to cut cost. Daily cost fell by about 55%, from about $0.37 a day to $0.16, at six puzzles a day.
-      </p>
-    </div>
+  <Section id="cost" heading={page.costSection.heading} kicker={page.costSection.kicker}>
+    <div class="prose"><Rich value={page.costIntro} /></div>
     <div class="table-wrap">
       <table class="data">
         <thead>
-          <tr><th scope="col">Metric</th><th scope="col">Claude Sonnet 4.6</th><th scope="col">GPT-5.6 Terra</th><th scope="col">Change</th></tr>
+          <tr><th scope="col">Metric</th><th scope="col">{page.costColumns.before}</th><th scope="col">{page.costColumns.after}</th><th scope="col">Change</th></tr>
         </thead>
         <tbody>
-          {costDaily.map((row) => (
-            <tr><th scope="row">{row.metric}</th><td>{row.claude}</td><td>{row.openai}</td><td>{row.change}</td></tr>
+          {page.costTable.map((row) => (
+            <tr><th scope="row">{row.metric}</th><td>{row.before}</td><td>{row.after}</td><td>{row.change}</td></tr>
           ))}
         </tbody>
       </table>
     </div>
-    <div class="prose">
-      <p>
-        The dollar amounts are small. What makes it worth telling is the measured unit cost, and that the pipeline
-        isn't locked to one vendor.
-      </p>
-      <p>
-        First-try fit moved too: <strong>71% → 98%</strong> across all tiers (64 of 90 puzzles before, 664 of 678
-        since), and 37% → 95% on the hard tier. Retries fell from 0.37 per puzzle to 0.02. That isn't a clean model
-        comparison. The challenge-writing instructions stayed the same, but the output format changed with the model,
-        from XML tags to structured output. The windows are very different lengths, and the first one skips the
-        days in late July when the credits were running out.
-      </p>
-    </div>
+    <div class="prose"><Rich value={page.costAfter} /></div>
     <details class="fine-print">
-      <summary>How the cost was measured</summary>
+      <summary>{page.methodologySummary}</summary>
       <ul>
-        <li>Daily cost exports from the Anthropic Console and the OpenAI usage dashboard, each filtered to the one API key the generation pipeline uses. Test and local keys are excluded.</li>
-        <li>Token costs only; no other billed features were used.</li>
-        <li>The Claude baseline starts Jun 12, when CSS Daily moved to three difficulties per mode, so both sides cover the same workload. Earlier days (one puzzle per mode, about $0.07 a day) are excluded.</li>
-        <li>GPT-5.6 Terra has been the default since Aug 12 with no override, so the whole OpenAI period ran on one model.</li>
-        <li>Averages are per day with a charge: 60 Claude days (the two outage days have none; their backfill was charged on Aug 1) and 112 OpenAI days.</li>
-        <li>Both averages include one spike day (Claude: $1.14 on Aug 1; OpenAI: $0.32 on Nov 11). Leaving them out moves either average by less than a cent a day.</li>
-        <li>Nov 13 has no OpenAI charge in the export.</li>
-        <li>This compares cost only, not puzzle quality or retries per model.</li>
+        {page.methodology.map((point) => <li><Copy text={point} /></li>)}
       </ul>
     </details>
     <details class="fine-print">
-      <summary>Every month since launch, per puzzle</summary>
-      <p>From the same exports, by the day each run was charged, through Dec 3.</p>
+      <summary>{page.monthlySummary}</summary>
+      <p><Copy text={page.monthlyIntro} /></p>
       <div class="table-wrap">
         <table class="data">
           <thead>
             <tr><th scope="col">Period</th><th scope="col">Provider</th><th scope="col">Spend</th><th scope="col">Puzzles</th><th scope="col">Per puzzle</th><th scope="col">Per day</th></tr>
           </thead>
           <tbody>
-            {costPerPuzzle.map((row) => (
+            {page.monthly.map((row) => (
               <tr><th scope="row">{row.period}</th><td>{row.provider}</td><td>{row.spend}</td><td>{row.puzzles}</td><td>{row.each}</td><td>{row.day}</td></tr>
             ))}
-            <tr class="total"><th scope="row">Total</th><td></td><td>$47.42</td><td>1,228</td><td>3.9¢</td><td></td></tr>
+            <tr class="total"><th scope="row">Total</th><td></td><td>{page.monthlyTotal.spend}</td><td>{page.monthlyTotal.puzzles}</td><td>{page.monthlyTotal.each}</td><td></td></tr>
           </tbody>
         </table>
       </div>
-      <p>
-        June is when each puzzle started costing more (3.8¢ in May, 6.8¢ in June): the browser check started sending
-        oversized puzzles back for another try, and three tiers a day tripled the count. The credit outage's backfill
-        (Jul 30 – Aug 1) was charged on Aug 1, which lifts the early-August row.
-      </p>
+      <p><Copy text={page.monthlyNote} /></p>
     </details>
   </Section>
 
-  <Section id="calls" heading="Calls I made">
-    <p class="section-lede"><Copy text="[Ryan: an intro to this section, in your words]" /></p>
+  <Section id="calls" heading={page.callsHeading}>
+    {page.callsIntro && <p class="section-lede"><Copy text={page.callsIntro} /></p>}
     <div class="calls">
-      {calls.map((call) => (
+      {page.calls.map((call) => (
         <div class="call">
           <span class="call-when">{call.when}</span>
           <h3 class="call-title">{call.title}</h3>
-          <p>{call.text}</p>
+          <p><Copy text={call.text} /></p>
           {call.why && <p class="call-why"><Copy text={call.why} /></p>}
         </div>
       ))}
@@ -301,233 +115,91 @@ const nextLoop = [
   </Section>
 
   <!-- Arc 2: Cloudflare -->
-  <Section id="cloudflare" heading="Moving to Cloudflare" kicker="Nov 10 – Dec 4, 2026 · 15 PRs">
-    <div class="prose">
-      <p>CSS Daily started as a static site on GitHub Pages, with a GitHub Actions bot committing each day's puzzles to the repo. That worked, until it didn't:</p>
-      <ul>
-        <li>One bot commit a day bloated the repo with data. Taking it out later deleted about 15,900 lines.</li>
-        <li>With no server runtime, there was no way to add accounts, saved results, ratings or play counts.</li>
-        <li>GitHub disables scheduled workflows in public repos after 60 days without activity. The bot's commits were what kept the cron alive, so ending them would have quietly ended generation too.</li>
-      </ul>
-      <p>
-        The goals: host on Cloudflare and stay on the free plan, move the data out of git, add a small runtime only
-        for the features that need one, and keep every step reversible.
-      </p>
-    </div>
+  <Section id="cloudflare" heading={page.cloudflareSection.heading} kicker={page.cloudflareSection.kicker}>
+    <div class="prose"><Rich value={page.cloudflareIntro} /></div>
     <div class="table-wrap">
       <table class="data">
         <thead>
           <tr><th scope="col"></th><th scope="col">Before</th><th scope="col">After</th></tr>
         </thead>
         <tbody>
-          {before_after.map((row) => (
+          {page.beforeAfter.map((row) => (
             <tr><th scope="row">{row.what}</th><td>{row.before}</td><td>{row.after}</td></tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="callout">
-      The key design point: static pages are served by Cloudflare's asset layer and never run Worker code. The Worker
-      only runs for real work, so ordinary page views cost nothing against the Workers request or CPU limits.
-    </p>
+    <p class="callout"><Copy text={page.cloudflareCallout} /></p>
 
     <ol class="phases">
-      {phases.map((phase) => (
+      {page.phases.map((phase) => (
         <li class="phase">
           <div class="phase-head">
             <span class="phase-when">{phase.when}</span>
             <h3 class="phase-title">{phase.title}</h3>
-            <span class="phase-prs">PRs {phase.prs}</span>
+            {phase.prs && <span class="phase-prs">PRs {phase.prs}</span>}
           </div>
           <ul>
-            {phase.items.map((item) => <li>{item}</li>)}
+            {phase.items.map((item) => <li><Copy text={item} /></li>)}
           </ul>
         </li>
       ))}
     </ol>
   </Section>
 
-  <Section id="cpu" heading="Let the logs decide" kicker="The free plan's 10 ms CPU limit drove three changes">
+  <Section id="cpu" heading={page.cpuSection.heading} kicker={page.cpuSection.kicker}>
     <div class="cpu">
-      <div class="cpu-row">
-        <span class="cpu-label">/api/plays, through the Astro adapter</span>
-        <span class="cpu-bar cpu-bar--over" style="--ms: 13"></span>
-        <span class="cpu-num">7–13 ms</span>
-      </div>
-      <div class="cpu-row">
-        <span class="cpu-label">The same endpoint, as a 4.6 KB plain Worker</span>
-        <span class="cpu-bar" style="--ms: 4"></span>
-        <span class="cpu-num">~4 ms</span>
-      </div>
-      <div class="cpu-row">
-        <span class="cpu-label">Free plan CPU limit per request</span>
-        <span class="cpu-bar cpu-bar--limit" style="--ms: 10"></span>
-        <span class="cpu-num">10 ms</span>
-      </div>
+      {page.cpuBars.map((bar) => (
+        <div class="cpu-row">
+          <span class="cpu-label">{bar.label}</span>
+          <span class:list={['cpu-bar', bar.kind !== 'normal' && `cpu-bar--${bar.kind}`]} style={`--ms: ${bar.ms}`}></span>
+          <span class="cpu-num">{bar.value}</span>
+        </div>
+      ))}
     </div>
-    <div class="prose">
-      <p>
-        <strong>The reversal.</strong> Production logs showed the plays counter using 7–13 ms of CPU against the free
-        plan's 10 ms, because the framework adapter ran the whole Astro server for one endpoint. I removed the adapter,
-        went back to a fully static build, and wrote a 4.6 KB Worker for the API.
-      </p>
-      <p>
-        <strong>Sign-in.</strong> Better Auth requests measured 7–75 ms. I built the auth instance once per isolate
-        instead of per request, loaded the ~1.8 MB library only on <code>/api/auth/*</code>, and dropped token
-        encryption for tokens that were thrown away anyway. Then the account menu: every signed-out visitor was loading
-        the library just to learn "not signed in", so the Worker now answers that itself when there's no session cookie.
-      </p>
-      <p>
-        Cloudflare has no consumer sign-in product (Access is Zero Trust, billed per seat), so Better Auth on D1 was
-        the Cloudflare-native option. The privacy choices:
-      </p>
-      <ul>
-        <li>GitHub OAuth tokens are never stored. They're only needed once, to read the profile.</li>
-        <li>Sessions don't store IP address or user agent.</li>
-        <li>Players can delete their account from the UI, and each deletion writes a tombstone so a restore from backup can't bring it back.</li>
-      </ul>
-    </div>
+    <div class="prose"><Rich value={page.cpuBody} /></div>
   </Section>
 
-  <Section id="debugging" heading="The bug I didn't solve">
-    <div class="prose">
-      <p>
-        After sign-in shipped, GitHub sign-in failed in production with <code>invalid_code</code>. The logged error
-        showed GitHub returning <strong>429 "Access to this site has been restricted"</strong> on the token exchange.
-        I first suspected the per-isolate caching, then a missing User-Agent, and shipped a fix for the second. A later
-        independent review couldn't confirm either as the cause. The leading explanation is GitHub throttling, likely
-        from repeated sign-in testing or Cloudflare's shared outgoing IPs, but <strong>the exact trigger is
-        unproven</strong>. Sign-in has worked since.
-      </p>
-      <p>
-        What I took from it: read the logged error first, and don't ship fixes on theories you haven't confirmed.
-      </p>
-    </div>
+  <Section id="debugging" heading={page.debuggingHeading}>
+    <div class="prose"><Rich value={page.debugging} /></div>
   </Section>
 
-  <Section id="built" heading="How I built it">
-    <div class="prose">
-      <p>
-        With Claude Code, and later Codex. 151 of my 193 commits on this repo (78%) carry an AI co-author line,
-        including the retry loop. Every phase of the Cloudflare move went spec, then implementation plan, then an
-        independent review by a second model, then PRs with review rounds on each. 19 specs and plans live in the
-        repo next to the code.
-      </p>
-    </div>
+  <Section id="built" heading={page.builtHeading}>
+    <div class="prose"><Rich value={page.builtIntro} /></div>
     <div class="calls">
-      <div class="call">
-        <span class="call-when">I decided</span>
-        <h3 class="call-title">Targets are real screenshots, never generated images</h3>
-        <p>
-          When the agent proposed moving target images to R2, I set the rule: "we generally want to screenshot the
-          actual challenge data rendered in browser via playwright. I don't like letting the AI generate an image from
-          scratch for something like this." A target always matches code that exists. That rule
-          set the new pipeline's order: render and screenshot, upload to R2, then write the row to D1.
-        </p>
-      </div>
-      <div class="call">
-        <span class="call-when">The agent proposed, I kept</span>
-        <h3 class="call-title">Drop the adapter for a small Worker (PR #30)</h3>
-        <p>
-          The agent traced the 7–13 ms to the Astro adapter running its whole app, router and 1.3 MB bundle for a
-          one-line database write, and proposed a static build with a hand-written Worker for <code>/api/*</code> and
-          cron. I kept it ("let's go back to static with a tightly scoped worker script") and added a consequence it
-          hadn't covered: a future solutions gallery can't mean one static page per submission. The gallery's design
-          became a static shell over a paginated Worker API.
-        </p>
-      </div>
-      <div class="call">
-        <span class="call-when">I overruled</span>
-        <h3 class="call-title">Not paying for headroom yet</h3>
-        <p>
-          When sign-in brushed the free plan's 10 ms CPU limit, the agent suggested Workers Paid ($5 a month). I said
-          not yet. Staying on the free plan was a goal of the move, and the CPU fixes in PRs #33 and #34 keep sign-in
-          working on it. It still spikes on cold isolates, so Paid stays on the plan for when the margin matters.
-        </p>
-      </div>
-      <div class="call">
-        <span class="call-when">I caught</span>
-        <h3 class="call-title">A session secret that would have been public (PR #32)</h3>
-        <p>
-          The setup said to paste <code>openssl rand -base64 32</code> into <code>wrangler secret put</code>. I
-          pushed back: that stores the command, not its output. Every login session would have been signed with a
-          string printed in the repo's public docs. Now production's secret is piped straight into Wrangler, and local
-          gets its own.
-        </p>
-      </div>
+      {page.builtCards.map((card) => (
+        <div class="call">
+          <span class="call-when">{card.label}</span>
+          <h3 class="call-title">{card.title}</h3>
+          <Rich value={card.body} />
+        </div>
+      ))}
     </div>
   </Section>
 
-  <Section id="players" heading="What players did with it">
-    <div class="prose">
-      <ul>
-        <li>Kevin Powell played it on YouTube: <a href="https://www.youtube.com/watch?v=bwn1lIQUPLE" target="_blank" rel="noopener noreferrer">"Can I code up this UI in 10 minutes?"</a></li>
-        <li>Cassidy Williams speedran it the day after launch: <a href="https://www.youtube.com/watch?v=3Uct3cQ77Xo" target="_blank" rel="noopener noreferrer">"Speedrunning CSS on CSS Daily"</a>.</li>
-        <li>Josh W. Comeau, Bramus and Tony Alicea replied to the launch. Tony's note about semantic HTML turned into prompt guidance.</li>
-        <li>Mike Nikles wanted a Tailwind version to play with their team. It shipped ten days later.</li>
-        <li>The first outside PR, from runoncedev, was merged Mar 31.</li>
-      </ul>
-    </div>
+  <Section id="players" heading={page.playersHeading}>
+    <div class="prose"><Rich value={page.players} /></div>
   </Section>
 
-  <Section id="broken" heading="What's still broken">
-    <div class="prose">
-      <ul>
-        <li>"Keep Tweaking" can record a stale score, and players have flagged scoring itself (issues #3 and #4, open since April). Both fixes have to land before results are saved to accounts.</li>
-        <li>If only one of CSS or Tailwind fails, the run warns instead of failing. The fallback run three hours later retries what's missing, but nobody gets paged.</li>
-        <li>Four Tailwind days from the spring were never backfilled.</li>
-        <li>An outside PR adding a "view solution" option has been waiting since April. That feature is now on the plan below.</li>
-        <li>Attempt data only lives in Actions logs, which expire, so Jun 10 – Jul 25 is gone.</li>
-        <li>Sign-in requests still spike past 10 ms of CPU on cold isolates. No errors so far.</li>
-      </ul>
-    </div>
+  <Section id="broken" heading={page.brokenHeading}>
+    <div class="prose"><Rich value={page.broken} /></div>
   </Section>
 
-  <Section id="next" heading="What I'm working on next" kicker="Plans, not shipped work. Order and scope may change.">
-    <div class="prose">
-      <p>
-        <strong>A feedback loop for the generator.</strong> The Cloudflare move made accounts possible. The next step
-        is using them to make the puzzles better over time:
-      </p>
-    </div>
+  <Section id="next" heading={page.nextSection.heading} kicker={page.nextSection.kicker}>
+    <div class="prose"><Rich value={page.nextIntro} /></div>
     <ol class="next-loop">
-      {nextLoop.map((item, index) => (
+      {page.nextLoop.map((item, index) => (
         <li class="next-step">
           <span class="next-num" aria-hidden="true">{index + 1}</span>
           <div>
             <h3 class="next-title">{item.title}</h3>
-            <p>{item.text}</p>
+            <p><Copy text={item.text} /></p>
           </div>
         </li>
       ))}
     </ol>
-    <div class="prose">
-      <p>Guardrails around that loop:</p>
-      <ul>
-        <li>Examples are best-effort. If the lookup fails, generation runs as it does today, so a rating problem can never cause a missing day.</li>
-        <li>Each puzzle records which examples it came from, so I can measure whether examples raise approval or just make puzzles more alike.</li>
-        <li>The recent-puzzle fallback can be switched off on its own if it does make them more alike.</li>
-      </ul>
-      <p><strong>Smaller things for players:</strong></p>
-      <ul>
-        <li>See the official solution after submitting, ideally as a diff against your own attempt.</li>
-        <li>Font sizes as CSS variables in CSS mode, the way colors already work, enforced by a check in the generator rather than just asked for in the prompt.</li>
-        <li>Color hints for Tailwind mode, derived from the target's own classes so they match it exactly.</li>
-        <li>The scoring and "Keep Tweaking" fixes above.</li>
-        <li>A Wordle-style emoji share grid, back in a clearer form after an earlier version confused people.</li>
-      </ul>
-      <p><strong>Further out:</strong></p>
-      <ul>
-        <li>A visual and UX refresh, including a much better mobile experience.</li>
-        <li>An opt-in gallery of player solutions, always rendered in a sandboxed frame. It shows solutions, not a leaderboard, since scores are computed in the browser and can't be verified.</li>
-        <li>Generation moves onto Cloudflare, with Workflows and Browser Rendering in place of the GitHub Actions job. New screenshots get compared against the current ones before switching.</li>
-        <li>Workers Paid ($5 a month) for comfortable CPU headroom on sign-in. It works on the free plan today, but with no margin.</li>
-      </ul>
-    </div>
-    <p class="credits">
-      Scoring adapted from Wes Bos and tolin.ski's open-source SynHax. Thanks to Kevin, Cassidy, Mike, runoncedev, and
-      every player who reported a bug.
-    </p>
+    <div class="prose"><Rich value={page.nextBody} /></div>
+    <p class="credits"><Rich value={page.credits} inline /></p>
   </Section>
   <div class="page-end"></div>
 </BaseLayout>
@@ -571,25 +243,26 @@ const nextLoop = [
     max-width: var(--prose-width);
   }
 
-  .prose p,
-  .prose li {
+  .prose :global(p),
+  .prose :global(li) {
     font-size: 1.0625rem;
   }
 
-  .prose p {
+  .prose :global(p) {
     margin: 0 0 1.1em;
   }
 
-  .prose ul {
+  .prose :global(ul) {
     padding-left: 1.2rem;
     margin: 0 0 1.1em;
   }
 
-  .prose li {
+  .prose :global(li) {
     margin-bottom: 0.4em;
   }
 
-  code {
+  .prose :global(code),
+  .call :global(code) {
     font-size: 0.875em;
     background: var(--muted);
     padding: 0.1em 0.35em;
@@ -790,7 +463,7 @@ const nextLoop = [
     line-height: 1.2;
   }
 
-  .call p {
+  .call :global(p) {
     font-size: 0.9375rem;
   }
 

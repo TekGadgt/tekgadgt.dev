@@ -1,0 +1,460 @@
+{
+  "metaDescription": "Case study: an AI writes a CSS puzzle every day, the pipeline checks it in a real browser, and the whole thing runs on Cloudflare's free plan.",
+  "title": "CSS Daily",
+  "sub": "Wordle, but for CSS. An AI writes new puzzles every morning, in plain CSS and Tailwind, and every one has to prove it fits before it ships. Players rebuild the target in the browser and get scored on structure and visual match.",
+  "heroChips": [
+    {
+      "label": "Live · cssdaily.dev",
+      "url": "https://cssdaily.dev",
+      "live": true
+    },
+    {
+      "label": "Source on GitHub",
+      "url": "https://github.com/TekGadgt/cssdaily.dev",
+      "live": false
+    },
+    {
+      "label": "Since Mar 5, 2026",
+      "url": "",
+      "live": false
+    },
+    {
+      "label": "Astro · React",
+      "url": "",
+      "live": false
+    },
+    {
+      "label": "Playwright",
+      "url": "",
+      "live": false
+    },
+    {
+      "label": "Cloudflare Workers · D1 · R2",
+      "url": "",
+      "live": false
+    }
+  ],
+  "quote": "Watched March MadCSS and thought \"what if we could do this every day?\" So I built it. In a day.",
+  "quoteCite": "Me, on Bluesky, Mar 7",
+  "glanceHeading": "At a glance",
+  "tiles": [
+    {
+      "num": "Daily",
+      "label": "A new puzzle set every day since Mar 5, 2026",
+      "source": "CSS and Tailwind, three tiers each"
+    },
+    {
+      "num": "98%",
+      "label": "fit the frame on the first try",
+      "source": "540 puzzles in the last 90 days"
+    },
+    {
+      "num": "−55%",
+      "label": "generation cost per day after one measured switch",
+      "source": "$0.37 → $0.16 a day"
+    },
+    {
+      "num": "$0",
+      "label": "hosting: Cloudflare Workers, D1 and R2 on the free plan",
+      "source": "since Nov 11"
+    }
+  ],
+  "glanceNote": "Two stories below: [teaching the pipeline to check its own output](#loop), and [moving the whole thing onto Cloudflare](#cloudflare). Plans are kept separate, in [what I'm working on next](#next).",
+  "problemHeading": "Models can't see their own CSS",
+  "problem": "Every puzzle has to fit a 520×320 frame. The model writes the HTML and CSS, but it never sees what that renders to, so early on, puzzles spilled out of the frame. On Mar 8 one did, in public. I tightened the prompt that day, and again on Mar 17.\n\nPrompts helped. The fix that stuck wasn't a cleverer prompt, though. It was making the pipeline look at what the model made.",
+  "loopSection": {
+    "heading": "The loop",
+    "kicker": "Scheduled daily. On a normal day, nobody presses anything."
+  },
+  "loop": [
+    {
+      "step": "Generate",
+      "text": "The model writes a puzzle for today's tier.",
+      "question": false
+    },
+    {
+      "step": "Render",
+      "text": "Playwright loads it in a real browser.",
+      "question": false
+    },
+    {
+      "step": "Measure",
+      "text": "Read the component's actual width and height.",
+      "question": false
+    },
+    {
+      "step": "Fits 520×320?",
+      "text": "Compare against the frame.",
+      "question": true
+    },
+    {
+      "step": "Ship",
+      "text": "Screenshot first, then the data, then deploy.",
+      "question": false
+    }
+  ],
+  "loopBody": "**Too big?** The measured size goes back to the model in the same conversation, next to the limit (560×258 against a max of 520×320, say). Up to four tries. After that it ships the last try with a warning, because a slightly clipped puzzle beats a missing day. A cut-off or unparseable answer gets its own retry, but if it's still broken on try four, the run fails instead of shipping garbage.",
+  "firstTry": "In the last 90 days of run logs (puzzles for Sep 6 – Dec 4), **529 of 540 puzzles fit on the first try (98%)**. None needed more than two attempts, and none shipped over the size limit.",
+  "costSection": {
+    "heading": "One switch, measured",
+    "kicker": "Claude Sonnet 4.6 → GPT-5.6 Terra, Aug 12"
+  },
+  "costIntro": "On Aug 12 I put generation behind a provider setting and moved it from Claude Sonnet 4.6 to GPT-5.6 Terra, to cut cost. Daily cost fell by about 55%, from about $0.37 a day to $0.16, at six puzzles a day.",
+  "costColumns": {
+    "before": "Claude Sonnet 4.6",
+    "after": "GPT-5.6 Terra"
+  },
+  "costTable": [
+    {
+      "metric": "Average cost per day",
+      "before": "$0.370",
+      "after": "$0.163",
+      "change": "−$0.207 (−56%)"
+    },
+    {
+      "metric": "Median cost per day",
+      "before": "$0.348",
+      "after": "$0.159",
+      "change": "−$0.189 (−54%)"
+    },
+    {
+      "metric": "Annualized",
+      "before": "~$135",
+      "after": "~$59",
+      "change": "~$75 saved a year"
+    },
+    {
+      "metric": "Period measured",
+      "before": "Jun 12 – Aug 12 (60 days)",
+      "after": "Aug 13 – Dec 3 (112 days)",
+      "change": ""
+    },
+    {
+      "metric": "Total spend in period",
+      "before": "$22.18",
+      "after": "$18.22",
+      "change": ""
+    }
+  ],
+  "costAfter": "The dollar amounts are small. What makes it worth telling is the measured unit cost, and that the pipeline isn't locked to one vendor.\n\nFirst-try fit moved too: **71% → 98%** across all tiers (64 of 90 puzzles before, 664 of 678 since), and 37% → 95% on the hard tier. Retries fell from 0.37 per puzzle to 0.02. That isn't a clean model comparison. The challenge-writing instructions stayed the same, but the output format changed with the model, from XML tags to structured output. The windows are very different lengths, and the first one skips the days in late July when the credits were running out.",
+  "methodologySummary": "How the cost was measured",
+  "methodology": [
+    "Daily cost exports from the Anthropic Console and the OpenAI usage dashboard, each filtered to the one API key the generation pipeline uses. Test and local keys are excluded.",
+    "Token costs only; no other billed features were used.",
+    "The Claude baseline starts Jun 12, when CSS Daily moved to three difficulties per mode, so both sides cover the same workload. Earlier days (one puzzle per mode, about $0.07 a day) are excluded.",
+    "GPT-5.6 Terra has been the default since Aug 12 with no override, so the whole OpenAI period ran on one model.",
+    "Averages are per day with a charge: 60 Claude days (the two outage days have none; their backfill was charged on Aug 1) and 112 OpenAI days.",
+    "Both averages include one spike day (Claude: $1.14 on Aug 1; OpenAI: $0.32 on Nov 11). Leaving them out moves either average by less than a cent a day.",
+    "Nov 13 has no OpenAI charge in the export.",
+    "This compares cost only, not puzzle quality or retries per model."
+  ],
+  "monthlySummary": "Every month since launch, per puzzle",
+  "monthlyIntro": "From the same exports, by the day each run was charged, through Dec 3.",
+  "monthly": [
+    {
+      "period": "Mar 5–31",
+      "provider": "Anthropic",
+      "spend": "$1.53",
+      "puzzles": "42",
+      "each": "3.6¢",
+      "day": "6¢"
+    },
+    {
+      "period": "Apr",
+      "provider": "Anthropic",
+      "spend": "$2.28",
+      "puzzles": "57",
+      "each": "4.0¢",
+      "day": "8¢"
+    },
+    {
+      "period": "May",
+      "provider": "Anthropic",
+      "spend": "$2.32",
+      "puzzles": "61",
+      "each": "3.8¢",
+      "day": "7¢"
+    },
+    {
+      "period": "Jun",
+      "provider": "Anthropic",
+      "spend": "$8.94",
+      "puzzles": "132",
+      "each": "6.8¢",
+      "day": "30¢"
+    },
+    {
+      "period": "Jul",
+      "provider": "Anthropic",
+      "spend": "$9.40",
+      "puzzles": "186",
+      "each": "5.1¢",
+      "day": "30¢"
+    },
+    {
+      "period": "Aug 1–12",
+      "provider": "Anthropic",
+      "spend": "$4.73",
+      "puzzles": "72",
+      "each": "6.6¢",
+      "day": "39¢"
+    },
+    {
+      "period": "Aug 13–31",
+      "provider": "OpenAI",
+      "spend": "$3.14",
+      "puzzles": "114",
+      "each": "2.8¢",
+      "day": "17¢"
+    },
+    {
+      "period": "Sep",
+      "provider": "OpenAI",
+      "spend": "$4.99",
+      "puzzles": "180",
+      "each": "2.8¢",
+      "day": "17¢"
+    },
+    {
+      "period": "Oct",
+      "provider": "OpenAI",
+      "spend": "$4.93",
+      "puzzles": "186",
+      "each": "2.7¢",
+      "day": "16¢"
+    },
+    {
+      "period": "Nov",
+      "provider": "OpenAI",
+      "spend": "$4.69",
+      "puzzles": "180",
+      "each": "2.6¢",
+      "day": "16¢"
+    },
+    {
+      "period": "Dec 1–3",
+      "provider": "OpenAI",
+      "spend": "$0.46",
+      "puzzles": "18",
+      "each": "2.6¢",
+      "day": "15¢"
+    }
+  ],
+  "monthlyTotal": {
+    "spend": "$47.42",
+    "puzzles": "1,228",
+    "each": "3.9¢"
+  },
+  "monthlyNote": "June is when each puzzle started costing more (3.8¢ in May, 6.8¢ in June): the browser check started sending oversized puzzles back for another try, and three tiers a day tripled the count. The credit outage's backfill (Jul 30 – Aug 1) was charged on Aug 1, which lifts the early-August row.",
+  "callsHeading": "Calls I made",
+  "callsIntro": "[Ryan: an intro to this section, in your words]",
+  "calls": [
+    {
+      "when": "Jun 12",
+      "title": "Score what's right, not what looks close",
+      "text": "Pure pixel diff rewarded \"looks close\" over \"got it right\", which felt wrong for a CSS practice tool. Scoring now blends element-by-element overlap with the pixel diff.",
+      "why": "[Ryan: the 60/40 weighting, in your words]"
+    },
+    {
+      "when": "Jun 10",
+      "title": "Make the model look at what it made",
+      "text": "Instead of describing the frame harder, render the puzzle, measure it, and hand the model the real numbers.",
+      "why": "[Ryan: why four tries, in your words]"
+    },
+    {
+      "when": "Jun 10",
+      "title": "A slightly clipped puzzle beats a missing day",
+      "text": "After four tries, ship the last attempt with a warning. This applies to size only, and it hasn't triggered once since the logs begin.",
+      "why": "[Ryan: the reasoning, in your words]"
+    },
+    {
+      "when": "Jun 11",
+      "title": "Screenshot before data",
+      "text": "Write the target image first, so a half-finished run can never publish a puzzle with nothing to match.",
+      "why": ""
+    },
+    {
+      "when": "Aug 12",
+      "title": "No silent fallback between providers",
+      "text": "If the configured model fails, the run fails loudly. It never quietly switches to a different model and keeps going.",
+      "why": ""
+    },
+    {
+      "when": "Aug 1",
+      "title": "My own input is untrusted too",
+      "text": "The manual backfill date goes through an environment variable and gets validated before use, so a typo can't turn into a script injection.",
+      "why": ""
+    }
+  ],
+  "cloudflareSection": {
+    "heading": "Moving to Cloudflare",
+    "kicker": "Nov 10 – Dec 4, 2026 · 15 PRs"
+  },
+  "cloudflareIntro": "CSS Daily started as a static site on GitHub Pages, with a GitHub Actions bot committing each day's puzzles to the repo. That worked, until it didn't:\n\n- One bot commit a day bloated the repo with data. Taking it out later deleted about 15,900 lines.\n- With no server runtime, there was no way to add accounts, saved results, ratings or play counts.\n- GitHub disables scheduled workflows in public repos after 60 days without activity. The bot's commits were what kept the cron alive, so ending them would have quietly ended generation too.\n\nThe goals: host on Cloudflare and stay on the free plan, move the data out of git, add a small runtime only for the features that need one, and keep every step reversible.",
+  "beforeAfter": [
+    {
+      "what": "DNS",
+      "before": "DigitalOcean",
+      "after": "Cloudflare"
+    },
+    {
+      "what": "Hosting",
+      "before": "GitHub Pages",
+      "after": "Cloudflare Workers static assets"
+    },
+    {
+      "what": "Challenge data",
+      "before": "JSON committed to the repo",
+      "after": "D1 (SQLite)"
+    },
+    {
+      "what": "Target images",
+      "before": "Committed to the repo",
+      "after": "R2 behind a CDN, content-hashed names, cached forever"
+    },
+    {
+      "what": "Build",
+      "before": "Read files from the repo",
+      "after": "Pulls a D1 snapshot; every page still prerendered"
+    },
+    {
+      "what": "Scheduling",
+      "before": "GitHub cron",
+      "after": "Cloudflare Cron Trigger dispatches the workflows; GitHub cron stays as a fallback"
+    },
+    {
+      "what": "Server code",
+      "before": "None",
+      "after": "One small Worker, only for /api/*, unmatched paths and cron"
+    },
+    {
+      "what": "Accounts",
+      "before": "None",
+      "after": "Better Auth on D1, GitHub sign-in only"
+    },
+    {
+      "what": "Backups",
+      "before": "Git history",
+      "after": "Weekly private R2 backup of D1 and every image, with checksums and a restore rehearsal"
+    }
+  ],
+  "cloudflareCallout": "The key design point: static pages are served by Cloudflare's asset layer and never run Worker code. The Worker only runs for real work, so ordinary page views cost nothing against the Workers request or CPU limits.",
+  "phases": [
+    {
+      "when": "Nov 10–11",
+      "title": "DNS, then hosting",
+      "prs": "#21, #22",
+      "items": [
+        "Moved the zone to Cloudflare first, with no hosting change, so DNS and hosting risks never mixed.",
+        "Deployed to Workers alongside GitHub Pages, with a hosting smoke check (16 of 16 passing on the preview).",
+        "Cut over with a Worker route. Pages stayed published as the rollback; deleting the route reverts.",
+        "Security review: dropped a third-party deploy action that would have received the API token, and ran the lockfile-pinned wrangler directly."
+      ]
+    },
+    {
+      "when": "Nov 11–12",
+      "title": "Data out of git",
+      "prs": "#24 – #26, #28",
+      "items": [
+        "D1 schema and a checksum-verified import of every historical challenge and image.",
+        "The generator publishes to R2, then D1, then dispatches the deploy. No more bot commits.",
+        "A weekly private backup that restores itself into a throwaway database and checks the row count, so every stored backup is known to restore.",
+        "A rollback path back to the old repo layout, rehearsed before the repo data was deleted (−15,889 lines)."
+      ]
+    },
+    {
+      "when": "Nov 12",
+      "title": "Runtime, cron, sign-in",
+      "prs": "#27, #29 – #34",
+      "items": [
+        "A Cloudflare Cron Trigger dispatches generation. GitHub's cron runs three hours later as a safe fallback, and generation skips anything already published.",
+        "An anonymous plays counter (mode, date and difficulty; no IP, no user id) behind a rate limiter.",
+        "GitHub sign-in with Better Auth on D1."
+      ]
+    },
+    {
+      "when": "Dec 4",
+      "title": "Review hardening",
+      "prs": "#35",
+      "items": [
+        "A second-model review of the auth work found five should-fix items. All five are done, including writing the deletion tombstone before deleting the account, and a restore runbook that re-applies deletions."
+      ]
+    }
+  ],
+  "cpuSection": {
+    "heading": "Let the logs decide",
+    "kicker": "The free plan's 10 ms CPU limit drove three changes"
+  },
+  "cpuBars": [
+    {
+      "label": "/api/plays, through the Astro adapter",
+      "ms": 13,
+      "value": "7–13 ms",
+      "kind": "over"
+    },
+    {
+      "label": "The same endpoint, as a 4.6 KB plain Worker",
+      "ms": 4,
+      "value": "~4 ms",
+      "kind": "normal"
+    },
+    {
+      "label": "Free plan CPU limit per request",
+      "ms": 10,
+      "value": "10 ms",
+      "kind": "limit"
+    }
+  ],
+  "cpuBody": "**The reversal.** Production logs showed the plays counter using 7–13 ms of CPU against the free plan's 10 ms, because the framework adapter ran the whole Astro server for one endpoint. I removed the adapter, went back to a fully static build, and wrote a 4.6 KB Worker for the API.\n\n**Sign-in.** Better Auth requests measured 7–75 ms. I built the auth instance once per isolate instead of per request, loaded the ~1.8 MB library only on `/api/auth/*`, and dropped token encryption for tokens that were thrown away anyway. Then the account menu: every signed-out visitor was loading the library just to learn \"not signed in\", so the Worker now answers that itself when there's no session cookie.\n\nCloudflare has no consumer sign-in product (Access is Zero Trust, billed per seat), so Better Auth on D1 was the Cloudflare-native option. The privacy choices:\n\n- GitHub OAuth tokens are never stored. They're only needed once, to read the profile.\n- Sessions don't store IP address or user agent.\n- Players can delete their account from the UI, and each deletion writes a tombstone so a restore from backup can't bring it back.",
+  "debuggingHeading": "The bug I didn't solve",
+  "debugging": "After sign-in shipped, GitHub sign-in failed in production with `invalid_code`. The logged error showed GitHub returning **429 \"Access to this site has been restricted\"** on the token exchange. I first suspected the per-isolate caching, then a missing User-Agent, and shipped a fix for the second. A later independent review couldn't confirm either as the cause. The leading explanation is GitHub throttling, likely from repeated sign-in testing or Cloudflare's shared outgoing IPs, but **the exact trigger is unproven**. Sign-in has worked since.\n\nWhat I took from it: read the logged error first, and don't ship fixes on theories you haven't confirmed.",
+  "builtHeading": "How I built it",
+  "builtIntro": "With Claude Code, and later Codex. 151 of my 193 commits on this repo (78%) carry an AI co-author line, including the retry loop. Every phase of the Cloudflare move went spec, then implementation plan, then an independent review by a second model, then PRs with review rounds on each. 19 specs and plans live in the repo next to the code.",
+  "builtCards": [
+    {
+      "label": "I decided",
+      "title": "Targets are real screenshots, never generated images",
+      "body": "When the agent proposed moving target images to R2, I set the rule: \"we generally want to screenshot the actual challenge data rendered in browser via playwright. I don't like letting the AI generate an image from scratch for something like this.\" A target always matches code that exists. That rule set the new pipeline's order: render and screenshot, upload to R2, then write the row to D1."
+    },
+    {
+      "label": "The agent proposed, I kept",
+      "title": "Drop the adapter for a small Worker (PR #30)",
+      "body": "The agent traced the 7–13 ms to the Astro adapter running its whole app, router and 1.3 MB bundle for a one-line database write, and proposed a static build with a hand-written Worker for `/api/*` and cron. I kept it (\"let's go back to static with a tightly scoped worker script\") and added a consequence it hadn't covered: a future solutions gallery can't mean one static page per submission. The gallery's design became a static shell over a paginated Worker API."
+    },
+    {
+      "label": "I overruled",
+      "title": "Not paying for headroom yet",
+      "body": "When sign-in brushed the free plan's 10 ms CPU limit, the agent suggested Workers Paid ($5 a month). I said not yet. Staying on the free plan was a goal of the move, and the CPU fixes in PRs #33 and #34 keep sign-in working on it. It still spikes on cold isolates, so Paid stays on the plan for when the margin matters."
+    },
+    {
+      "label": "I caught",
+      "title": "A session secret that would have been public (PR #32)",
+      "body": "The setup said to paste `openssl rand -base64 32` into `wrangler secret put`. I pushed back: that stores the command, not its output. Every login session would have been signed with a string printed in the repo's public docs. Now production's secret is piped straight into Wrangler, and local gets its own."
+    }
+  ],
+  "playersHeading": "What players did with it",
+  "players": "- Kevin Powell played it on YouTube: [\"Can I code up this UI in 10 minutes?\"](https://www.youtube.com/watch?v=bwn1lIQUPLE)\n- Cassidy Williams speedran it the day after launch: [\"Speedrunning CSS on CSS Daily\"](https://www.youtube.com/watch?v=3Uct3cQ77Xo).\n- Josh W. Comeau, Bramus and Tony Alicea replied to the launch. Tony's note about semantic HTML turned into prompt guidance.\n- Mike Nikles wanted a Tailwind version to play with their team. It shipped ten days later.\n- The first outside PR, from runoncedev, was merged Mar 31.",
+  "brokenHeading": "What's still broken",
+  "broken": "- \"Keep Tweaking\" can record a stale score, and players have flagged scoring itself (issues #3 and #4, open since April). Both fixes have to land before results are saved to accounts.\n- If only one of CSS or Tailwind fails, the run warns instead of failing. The fallback run three hours later retries what's missing, but nobody gets paged.\n- Four Tailwind days from the spring were never backfilled.\n- An outside PR adding a \"view solution\" option has been waiting since April. That feature is now on the plan below.\n- Attempt data only lives in Actions logs, which expire, so Jun 10 – Jul 25 is gone.\n- Sign-in requests still spike past 10 ms of CPU on cold isolates. No errors so far.",
+  "nextSection": {
+    "heading": "What I'm working on next",
+    "kicker": "Plans, not shipped work. Order and scope may change."
+  },
+  "nextIntro": "**A feedback loop for the generator.** The Cloudflare move made accounts possible. The next step is using them to make the puzzles better over time:",
+  "nextLoop": [
+    {
+      "title": "Results saved to accounts",
+      "text": "Signed-in players keep their history across devices. Anonymous play keeps working exactly as it does now, saved on the device."
+    },
+    {
+      "title": "Thumbs up or down on each challenge",
+      "text": "Only after a real result. A vote can change but can't be stuffed: one row per player per challenge, and totals are always counted from those rows, never kept as a running tally."
+    },
+    {
+      "title": "Highly rated challenges become examples",
+      "text": "Ranked by a confidence-adjusted score (Wilson lower bound), so one lucky 👍 doesn't outrank 9 of 10. Traffic is low, so without enough votes the generator falls back to recent challenges. Disliked ones are never used."
+    }
+  ],
+  "nextBody": "Guardrails around that loop:\n\n- Examples are best-effort. If the lookup fails, generation runs as it does today, so a rating problem can never cause a missing day.\n- Each puzzle records which examples it came from, so I can measure whether examples raise approval or just make puzzles more alike.\n- The recent-puzzle fallback can be switched off on its own if it does make them more alike.\n\n**Smaller things for players:**\n\n- See the official solution after submitting, ideally as a diff against your own attempt.\n- Font sizes as CSS variables in CSS mode, the way colors already work, enforced by a check in the generator rather than just asked for in the prompt.\n- Color hints for Tailwind mode, derived from the target's own classes so they match it exactly.\n- The scoring and \"Keep Tweaking\" fixes above.\n- A Wordle-style emoji share grid, back in a clearer form after an earlier version confused people.\n\n**Further out:**\n\n- A visual and UX refresh, including a much better mobile experience.\n- An opt-in gallery of player solutions, always rendered in a sandboxed frame. It shows solutions, not a leaderboard, since scores are computed in the browser and can't be verified.\n- Generation moves onto Cloudflare, with Workflows and Browser Rendering in place of the GitHub Actions job. New screenshots get compared against the current ones before switching.\n- Workers Paid ($5 a month) for comfortable CPU headroom on sign-in. It works on the free plan today, but with no margin.",
+  "credits": "Scoring adapted from Wes Bos and tolin.ski's open-source SynHax. Thanks to Kevin, Cassidy, Mike, runoncedev, and every player who reported a bug."
+}

@@ -50,6 +50,44 @@ function previewKeyField() {
   };
 }
 
+// Copy blocks shared by the long pages (/ai, case studies)
+function sectionHead(label: string) {
+  return fields.object(
+    {
+      heading: fields.text({ label: 'Heading' }),
+      kicker: fields.text({ label: 'Intro line', description: 'Optional; shown under the heading.', multiline: true }),
+    },
+    { label }
+  );
+}
+
+// Rich text stored inside the page's data file: paragraphs, bold, italic, code, links and lists
+function rich(label: string, description?: string) {
+  return fields.markdoc.inline({
+    label,
+    description,
+    options: { heading: false, image: false, table: false, codeBlock: false, divider: false, blockquote: false },
+  });
+}
+
+function textList(label: string, itemLabel = 'Item') {
+  return fields.array(fields.text({ label: itemLabel, multiline: true }), {
+    label,
+    itemLabel: (props) => props.value || `New ${itemLabel.toLowerCase()}`,
+  });
+}
+
+const mapRegion = (label: string) =>
+  fields.object(
+    {
+      name: fields.text({ label: 'Name' }),
+      label: fields.text({ label: 'Label on the map', description: 'Use | for a line break, e.g. THE|AGENT.' }),
+      access: fields.text({ label: 'Access line' }),
+      text: fields.text({ label: 'Details', multiline: true }),
+    },
+    { label }
+  );
+
 export default config({
   storage: {
     kind: 'github',
@@ -259,6 +297,181 @@ export default config({
         ),
       },
     }),
+    cssDaily: singleton({
+      label: 'Case study: CSS Daily',
+      path: 'src/content/cssDaily',
+      format: { data: 'json' },
+      schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        title: fields.text({ label: 'Title' }),
+        sub: fields.text({ label: 'Intro', multiline: true }),
+        heroChips: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            url: fields.text({ label: 'URL' }),
+            live: fields.checkbox({ label: 'Green (live)', defaultValue: false }),
+          }),
+          { label: 'Hero chips', itemLabel: (props) => props.fields.label.value || 'New chip' }
+        ),
+        quote: fields.text({ label: 'Quote', multiline: true }),
+        quoteCite: fields.text({ label: 'Quote source' }),
+
+        glanceHeading: fields.text({ label: 'At a glance: heading' }),
+        tiles: fields.array(
+          fields.object({
+            num: fields.text({ label: 'Big number' }),
+            label: fields.text({ label: 'Label' }),
+            source: fields.text({ label: 'Small print' }),
+          }),
+          { label: 'At a glance tiles', itemLabel: (props) => `${props.fields.num.value} ${props.fields.label.value}` }
+        ),
+        glanceNote: rich('At a glance: note'),
+
+        problemHeading: fields.text({ label: 'Problem: heading' }),
+        problem: rich('Problem'),
+
+        loopSection: sectionHead('Loop: heading'),
+        loop: fields.array(
+          fields.object({
+            step: fields.text({ label: 'Step', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Text' }),
+            question: fields.checkbox({ label: 'Decision step (yellow)', defaultValue: false }),
+          }),
+          { label: 'Loop steps', itemLabel: (props) => props.fields.step.value || 'New step' }
+        ),
+        loopBody: rich('Loop: body'),
+        firstTry: rich('Loop: first-try result', 'The homepage links here (#first-try).'),
+
+        costSection: sectionHead('Cost: heading'),
+        costIntro: rich('Cost: intro'),
+        costColumns: fields.object(
+          {
+            before: fields.text({ label: 'Before column' }),
+            after: fields.text({ label: 'After column' }),
+          },
+          { label: 'Cost table: column headings' }
+        ),
+        costTable: fields.array(
+          fields.object({
+            metric: fields.text({ label: 'Metric', validation: { isRequired: true } }),
+            before: fields.text({ label: 'Before' }),
+            after: fields.text({ label: 'After' }),
+            change: fields.text({ label: 'Change' }),
+          }),
+          { label: 'Cost table', itemLabel: (props) => props.fields.metric.value || 'New row' }
+        ),
+        costAfter: rich('Cost: after the table'),
+        methodologySummary: fields.text({ label: 'Methodology: toggle label' }),
+        methodology: textList('Methodology', 'Point'),
+        monthlySummary: fields.text({ label: 'Monthly table: toggle label' }),
+        monthlyIntro: fields.text({ label: 'Monthly table: intro', multiline: true }),
+        monthly: fields.array(
+          fields.object({
+            period: fields.text({ label: 'Period', validation: { isRequired: true } }),
+            provider: fields.text({ label: 'Provider' }),
+            spend: fields.text({ label: 'Spend' }),
+            puzzles: fields.text({ label: 'Puzzles' }),
+            each: fields.text({ label: 'Per puzzle' }),
+            day: fields.text({ label: 'Per day' }),
+          }),
+          { label: 'Monthly table', itemLabel: (props) => props.fields.period.value || 'New month' }
+        ),
+        monthlyTotal: fields.object(
+          {
+            spend: fields.text({ label: 'Spend' }),
+            puzzles: fields.text({ label: 'Puzzles' }),
+            each: fields.text({ label: 'Per puzzle' }),
+          },
+          { label: 'Monthly table: total row' }
+        ),
+        monthlyNote: fields.text({ label: 'Monthly table: note', multiline: true }),
+
+        callsHeading: fields.text({ label: 'Calls I made: heading' }),
+        callsIntro: fields.text({ label: 'Calls I made: intro', multiline: true }),
+        calls: fields.array(
+          fields.object({
+            when: fields.text({ label: 'When' }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            text: fields.text({ label: 'What I decided', multiline: true }),
+            why: fields.text({ label: 'Why (optional)', multiline: true }),
+          }),
+          { label: 'Calls I made', itemLabel: (props) => props.fields.title.value || 'New call' }
+        ),
+
+        cloudflareSection: sectionHead('Cloudflare: heading'),
+        cloudflareIntro: rich('Cloudflare: intro'),
+        beforeAfter: fields.array(
+          fields.object({
+            what: fields.text({ label: 'What', validation: { isRequired: true } }),
+            before: fields.text({ label: 'Before' }),
+            after: fields.text({ label: 'After' }),
+          }),
+          { label: 'Before and after', itemLabel: (props) => props.fields.what.value || 'New row' }
+        ),
+        cloudflareCallout: fields.text({ label: 'Cloudflare: callout', multiline: true }),
+        phases: fields.array(
+          fields.object({
+            when: fields.text({ label: 'When' }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            prs: fields.text({ label: 'PRs', description: 'Shown after "PRs", e.g. #21, #22' }),
+            items: textList('What happened', 'Point'),
+          }),
+          { label: 'Migration phases', itemLabel: (props) => props.fields.title.value || 'New phase' }
+        ),
+
+        cpuSection: sectionHead('CPU: heading'),
+        cpuBars: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            ms: fields.number({ label: 'Bar length (ms)', validation: { isRequired: true } }),
+            value: fields.text({ label: 'Value shown', description: 'e.g. 7–13 ms' }),
+            kind: fields.select({
+              label: 'Style',
+              options: [
+                { label: 'Normal', value: 'normal' },
+                { label: 'Over the limit (red)', value: 'over' },
+                { label: 'The limit', value: 'limit' },
+              ],
+              defaultValue: 'normal',
+            }),
+          }),
+          { label: 'CPU chart', itemLabel: (props) => props.fields.label.value || 'New bar' }
+        ),
+        cpuBody: rich('CPU: body'),
+
+        debuggingHeading: fields.text({ label: 'Debugging: heading' }),
+        debugging: rich('Debugging'),
+
+        builtHeading: fields.text({ label: 'How I built it: heading' }),
+        builtIntro: rich('How I built it: intro'),
+        builtCards: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', description: 'e.g. I overruled' }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            body: rich('Body'),
+          }),
+          { label: 'How I built it: cards', itemLabel: (props) => props.fields.title.value || 'New card' }
+        ),
+
+        playersHeading: fields.text({ label: 'Players: heading' }),
+        players: rich('Players'),
+
+        brokenHeading: fields.text({ label: "What's broken: heading" }),
+        broken: rich("What's still broken"),
+
+        nextSection: sectionHead('Next: heading'),
+        nextIntro: rich('Next: intro'),
+        nextLoop: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Text', multiline: true }),
+          }),
+          { label: 'Next: numbered steps', itemLabel: (props) => props.fields.title.value || 'New step' }
+        ),
+        nextBody: rich('Next: after the steps'),
+        credits: rich('Credits'),
+      },
+    }),
     experience: singleton({
       label: 'Experience',
       path: 'src/content/experience',
@@ -301,7 +514,95 @@ export default config({
       format: { contentField: 'content' },
       schema: {
         metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
-        content: fields.markdoc({ label: 'Content' }),
+        heroEyebrow: fields.text({ label: 'Eyebrow', description: 'e.g. How I work with AI · updated Dec 2026' }),
+        heroTitle: fields.text({ label: 'Headline' }),
+        heroSub: fields.text({ label: 'Intro', multiline: true }),
+        rulesSection: sectionHead('Rules: heading'),
+        rules: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Rule', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Explanation', multiline: true }),
+            where: fields.text({ label: 'Where it shows up', description: 'Link text after "Where:".' }),
+            url: fields.text({ label: 'Where URL' }),
+          }),
+          { label: 'Rules', itemLabel: (props) => props.fields.title.value || 'New rule' }
+        ),
+        mapSection: sectionHead('Map: heading'),
+        mapSummaryTitle: fields.text({ label: 'Map: summary title', description: 'Shown before a region is picked.' }),
+        mapSummary: fields.text({ label: 'Map: summary', multiline: true }),
+        mapRegions: fields.object(
+          {
+            agent: mapRegion('The agent'),
+            workspace: mapRegion('Its workspace'),
+            myAccount: mapRegion('My account'),
+            otherServices: mapRegion('Other services'),
+            notesVault: mapRegion('Notes vault'),
+            modelLogins: mapRegion('Model logins'),
+            agentGithub: mapRegion("The agent's GitHub"),
+            myRepos: mapRegion('My repos'),
+            tailnet: mapRegion('Tailnet'),
+            internet: mapRegion('The internet'),
+          },
+          { label: 'Map regions', description: 'The shapes and borders are drawn in code (src/components/ai/ReachMap.astro).' }
+        ),
+        dayToDayHeading: fields.text({ label: 'Day to day: heading', description: 'The body is the Content field below.' }),
+        historySection: sectionHead('History: heading'),
+        history: fields.array(
+          fields.object({
+            version: fields.text({ label: 'Version', description: 'e.g. v0.12' }),
+            date: fields.text({ label: 'Date', description: 'e.g. Dec 2026' }),
+            tag: fields.select({
+              label: 'Tag',
+              options: [
+                { label: 'NEW', value: 'new' },
+                { label: 'BUFF', value: 'buff' },
+                { label: 'NERF', value: 'nerf' },
+                { label: 'FIX', value: 'fix' },
+              ],
+              defaultValue: 'new',
+            }),
+            text: fields.text({ label: 'Note', multiline: true }),
+          }),
+          { label: 'Patch notes (oldest first)', itemLabel: (props) => `${props.fields.version.value} · ${props.fields.date.value}` }
+        ),
+        labSection: sectionHead('Agent lab: heading'),
+        lab: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            eyebrow: fields.text({ label: 'Status line' }),
+            text: fields.text({ label: 'Description', multiline: true }),
+            url: fields.text({ label: 'URL' }),
+          }),
+          { label: 'Agent lab', itemLabel: (props) => props.fields.name.value || 'New experiment' }
+        ),
+        leaveOutHeading: fields.text({ label: 'Leaving AI out: heading' }),
+        leaveOutQuote: fields.text({ label: 'Leaving AI out: quote', multiline: true }),
+        leaveOutCite: rich('Leaving AI out: quote source'),
+        unsolvedHeading: fields.text({ label: 'Not figured out: heading' }),
+        unsolved: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Lead', description: 'Bold, before the text.' }),
+            text: fields.text({ label: 'Text', multiline: true }),
+          }),
+          { label: 'Not figured out yet', itemLabel: (props) => props.fields.title.value || props.fields.text.value || 'New item' }
+        ),
+        teachingHeading: fields.text({ label: 'Teaching: heading' }),
+        teaching: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            meta: fields.text({ label: 'Where and when', description: 'e.g. Norfolk.js · Apr 2026' }),
+            text: fields.text({ label: 'Text', multiline: true }),
+          }),
+          { label: 'Teaching it', itemLabel: (props) => props.fields.title.value || 'New talk' }
+        ),
+        sessionZeroSection: sectionHead('Session Zero: heading'),
+        sessionZeroIntro: rich('Session Zero: intro'),
+        sessionZeroListLabel: fields.text({ label: 'Session Zero: list label' }),
+        sessionZeroQuestions: textList('Session Zero: questions', 'Question'),
+        toolsHeading: fields.text({ label: 'Tools: heading' }),
+        tools: rich('Tools'),
+        credit: rich('Credit line'),
+        content: fields.markdoc({ label: 'Content (Day to day)' }),
       },
     }),
     now: singleton({

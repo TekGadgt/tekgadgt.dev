@@ -118,3 +118,13 @@
   --text-soft: #c9c2b3;
   --placeholder-bg: #5a2a3c;
 }
+
+/* "Ryan:" gaps in copy (see src/lib/placeholders.ts); production deploys refuse to ship them */
+.placeholder {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--placeholder-bg);
+  color: var(--text);
+  border: 1px dashed var(--border-divider);
+  padding: 0 0.3em;
+}

@@ -5,6 +5,34 @@
 // details are shown. Without JS, the list view below the map has everything.
 import Copy from '../shared/Copy.astro';
 
+interface RegionText {
+  agent: RegionCopy;
+  workspace: RegionCopy;
+  myAccount: RegionCopy;
+  otherServices: RegionCopy;
+  notesVault: RegionCopy;
+  modelLogins: RegionCopy;
+  agentGithub: RegionCopy;
+  myRepos: RegionCopy;
+  tailnet: RegionCopy;
+  internet: RegionCopy;
+}
+
+interface RegionCopy {
+  name: string;
+  label: string;
+  access: string;
+  text: string;
+}
+
+interface Props {
+  regions: RegionText;
+  summaryTitle: string;
+  summary: string;
+}
+
+const { regions, summaryTitle, summary } = Astro.props;
+
 interface Region {
   name: string;
   label: string;
@@ -36,81 +64,22 @@ const ROWS = [
 const CELL = 20;
 const COLS = ROWS[0].length;
 
-const REGIONS: Record<string, Region> = {
-  A: {
-    name: 'The agent',
-    label: 'THE|AGENT',
-    fill: '#FFD400',
-    access: 'Its own user, no sudo',
-    text: "Runs on my server as its own service user, without sudo, so it can't become me or reach into other services. I'm testing T3 and herdr to replace Hermes here.",
-  },
-  W: {
-    name: 'Its workspace',
-    label: 'WORK|SPACE',
-    fill: '#a8e6b8',
-    access: 'Agent access: read and write',
-    text: "The repos it's working on are checked out in its own home folder. Nothing of mine lives there.",
-  },
-  Y: {
-    name: 'My account',
-    label: 'MY|ACCOUNT',
-    fill: 'url(#reach-fog)',
-    fog: true,
-    access: 'Agent access: none',
-    text: "My login, with sudo. The agent's user isn't in my groups, can't use sudo, and can't read my home folder.",
-  },
-  S: {
-    name: 'Other services',
-    label: 'OTHER|SERVICES',
-    fill: 'url(#reach-fog)',
-    fog: true,
-    access: 'Agent access: none',
-    text: "Notes sync, a design tool, monitoring and a database each run as their own user. The agent can't read their files or credentials.",
-  },
-  V: {
-    name: 'Notes vault',
-    label: 'NOTES|VAULT',
-    fill: '#ffb3cf',
-    access: 'Gate: a group I grant',
-    text: "My notes vault is shared through a group. The agent can read and write it only while I keep its user in that group. The vault's login stays with the sync service.",
-  },
-  M: {
-    name: 'Model logins',
-    label: 'MODEL|LOGINS',
-    fill: '#fffdf7',
-    access: 'Subscription logins',
-    text: 'Agent work runs on my Claude and Codex subscriptions, not metered API keys. Production apps like CSS Daily get their own keys, so their spend is attributable.',
-  },
-  G: {
-    name: "The agent's GitHub",
-    label: 'AGENT|GITHUB',
-    fill: '#9ddcff',
-    access: 'Agent access: publish to its org',
-    text: 'Since Sep 1 the agent has its own GitHub account and org. Anything there may be fully AI-generated.',
-  },
-  R: {
-    name: 'My repos',
-    label: 'MY|REPOS',
-    fill: '#1FA85B',
-    access: 'Agent access: none',
-    text: "Its key is scoped to its own account, so it can't push here. What's on my GitHub, I've reviewed.",
-  },
-  T: {
-    name: 'Tailnet',
-    label: 'TAILNET',
-    fill: '#e2dccf',
-    access: 'My door, not the internet’s',
-    text: 'I reach the server only over my private Tailscale network. The dashboards it serves are tailnet-only.',
-  },
-  I: {
-    name: 'The internet',
-    label: 'INTERNET',
-    fill: 'url(#reach-fog)',
-    fog: true,
-    access: 'Blocked',
-    text: 'Every public port is closed. I checked from outside on Dec 4, 2026.',
-  },
+// Shapes and colors live here; names and text come from the AI singleton in Keystatic
+const STYLE: Record<string, { field: keyof RegionText; fill: string; fog?: boolean }> = {
+  A: { field: 'agent', fill: '#FFD400' },
+  W: { field: 'workspace', fill: '#a8e6b8' },
+  Y: { field: 'myAccount', fill: 'url(#reach-fog)', fog: true },
+  S: { field: 'otherServices', fill: 'url(#reach-fog)', fog: true },
+  V: { field: 'notesVault', fill: '#ffb3cf' },
+  M: { field: 'modelLogins', fill: '#fffdf7' },
+  G: { field: 'agentGithub', fill: '#9ddcff' },
+  R: { field: 'myRepos', fill: '#1FA85B' },
+  T: { field: 'tailnet', fill: '#e2dccf' },
+  I: { field: 'internet', fill: 'url(#reach-fog)', fog: true },
 };
+const REGIONS: Record<string, Region> = Object.fromEntries(
+  Object.entries(STYLE).map(([key, style]) => [key, { ...regions[style.field], fill: style.fill, fog: style.fog }])
+);
 // Borders between these pairs are hard limits; the gate is a door a human controls
 const WALLS = new Set(['AS', 'WY', 'GR', 'IT', 'AY']);
 const GATES = new Set(['AV']);
@@ -203,12 +172,8 @@ const labels = Object.entries(REGIONS).map(([key, region]) => {
   <div class="map-panel" aria-live="polite">
     <div class="map-detail" data-detail="default">
       <span class="map-eyebrow">PICK A REGION</span>
-      <h3>The short version</h3>
-      <p>
-        The agent is in the middle. It works in its own folder, uses my model subscriptions, and publishes to its own
-        GitHub org. It can't become me, can't see other services, can't push to my repos, and nothing on the server
-        faces the internet.
-      </p>
+      <h3>{summaryTitle}</h3>
+      <p><Copy text={summary} /></p>
     </div>
     {Object.entries(REGIONS).map(([key, region]) => (
       <div class="map-detail" data-detail={key} hidden>

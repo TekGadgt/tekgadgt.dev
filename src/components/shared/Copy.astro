@@ -13,13 +13,3 @@ const segments = splitPlaceholders(Astro.props.text ?? '');
   segment.placeholder ? <span class="placeholder">{segment.text}</span> : segment.text
 )}
 
-<style>
-  .placeholder {
-    font-family: var(--font-mono);
-    font-size: 0.82em;
-    background: var(--placeholder-bg);
-    color: var(--text);
-    border: 1px dashed var(--border-divider);
-    padding: 0 0.3em;
-  }
-</style>

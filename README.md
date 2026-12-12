@@ -36,6 +36,8 @@ src/
 keystatic.config.ts # CMS schema and configuration
 ```
 
+Page copy lives in Keystatic, not in `.astro` files, so it can be edited from `/keystatic`. Long pages (`/ai`, the CSS Daily case study) use rich-text fields stored inside their data file (`fields.markdoc.inline`), rendered by `src/components/shared/Rich.astro`. Layout and drawing data stay in code, such as the reach map's grid on `/ai`.
+
 ## Draft previews
 
 Draft posts stay out of `/blog`, normal post routes, and RSS. To create an unlisted preview, keep the post marked as a draft and use the `Generate key` button in Keystatic. Keys contain 24 URL-safe characters. Generating a replacement key invalidates the previous review URL after the next deployment.
