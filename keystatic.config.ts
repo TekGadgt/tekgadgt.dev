@@ -672,6 +672,7 @@ export default config({
             itemLabel: (props) => props.fields.name.value || 'New Category',
           }
         ),
+        credit: rich('Credit line', 'Shown at the bottom of the page.'),
       },
     }),
     notFound: singleton({

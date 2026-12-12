@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../components/layout/BaseLayout.astro";
+import Rich from "../components/shared/Rich.astro";
 import { reader } from "../lib/reader";
 const uses = await reader.singletons.uses.read();
 const categories = uses?.categories ?? [];
@@ -69,6 +70,8 @@ const categories = uses?.categories ?? [];
           </div>
         )
       }
+
+      {uses?.credit && <p class="uses-credit"><Rich value={uses.credit} inline /></p>}
     </div>
   </div>
 </BaseLayout>
@@ -108,6 +111,13 @@ const categories = uses?.categories ?? [];
     font-size: 0.9375rem;
     color: var(--text);
     opacity: 0.6;
+  }
+
+  .uses-credit {
+    margin-top: 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
   }
 
   .uses-categories {
