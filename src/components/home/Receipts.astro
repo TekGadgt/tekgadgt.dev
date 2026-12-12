@@ -9,7 +9,7 @@ const receipts = homepage?.receipts ?? [];
 {receipts.length > 0 && (
   <section class="receipts" aria-label="Receipts">
     <div class="receipts-inner">
-      <span class="receipts-label">RECEIPTS</span>
+      {homepage?.receiptsLabel && <span class="receipts-label">{homepage.receiptsLabel}</span>}
       <ul class="receipts-list">
         {receipts.map((item) => {
           const content = (

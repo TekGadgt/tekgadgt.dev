@@ -27,6 +27,7 @@
     }
   ],
   "heroImage": "/images/heroImage.jpg",
+  "receiptsLabel": "RECEIPTS",
   "receipts": [
     {
       "lead": "CSS Daily:",
@@ -54,7 +55,9 @@
       "url": "https://www.meetup.com/aicollectivehr/"
     }
   ],
+  "climbHeading": "The climb",
   "climbKicker": "A lot of teams are somewhere on these stairs right now. Here's my way up, dated from my own commit history.",
+  "climbFootnote": "Read bottom to top. Each level links to the work.",
   "climb": [
     {
       "dates": "Aug 2025",
@@ -107,11 +110,13 @@
     }
   ],
   "climbNext": {
+    "label": "YOUR TEAM",
     "title": "Do this with a team",
     "body": "Everything below I did on my own projects. The next level is doing it alongside other people, on a product with customers. That's the job I'm looking for.",
     "linkLabel": "Talk to me →",
     "linkUrl": "mailto:ryan@tekgadgt.com"
   },
+  "pillarsHeading": "What I'd bring",
   "pillars": [
     {
       "verb": "Ship it",
@@ -159,6 +164,7 @@
       ]
     }
   ],
+  "longReadsHeading": "Read the long version",
   "longReads": [
     {
       "eyebrow": "Case study",
@@ -186,7 +192,13 @@
       "featured": false
     }
   ],
+  "workHeading": "Where I've worked",
+  "beforeCodeTitle": "Before code",
+  "beforeCodeDates": "UNTIL 2019",
   "beforeCode": "Phone repair, retail (briefly a store manager), then tech support at a web host. I got into this by taking things apart.",
+  "alsoBuiltHeading": "Also built",
+  "alsoBuiltLinkLabel": "Everything else I've built →",
+  "roomsHeading": "Rooms I run",
   "roomsKicker": "\"Bring a project or just bring yourself.\"",
   "rooms": [
     {

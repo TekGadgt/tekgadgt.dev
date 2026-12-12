@@ -132,6 +132,7 @@ export default config({
           directory: 'public/images',
           publicPath: '/images/',
         }),
+        receiptsLabel: fields.text({ label: 'Receipts strip: label', description: 'e.g. RECEIPTS' }),
         receipts: fields.array(
           fields.object({
             lead: fields.text({ label: 'Bold lead', description: 'Optional; shown in bold before the text.' }),
@@ -140,7 +141,9 @@ export default config({
           }),
           { label: 'Receipts strip', itemLabel: (props) => `${props.fields.lead.value} ${props.fields.text.value}`.trim() || 'New receipt' }
         ),
+        climbHeading: fields.text({ label: 'Climb: heading' }),
         climbKicker: fields.text({ label: 'Climb intro', multiline: true }),
+        climbFootnote: fields.text({ label: 'Climb: note under the levels' }),
         climb: fields.array(
           fields.object({
             dates: fields.text({ label: 'Dates', validation: { isRequired: true } }),
@@ -156,6 +159,7 @@ export default config({
         ),
         climbNext: fields.object(
           {
+            label: fields.text({ label: 'Small label', description: 'Shown where the dates go, e.g. YOUR TEAM' }),
             title: fields.text({ label: 'Title' }),
             body: fields.text({ label: 'Body', multiline: true }),
             linkLabel: fields.text({ label: 'Link label' }),
@@ -163,6 +167,7 @@ export default config({
           },
           { label: 'Climb: next level' }
         ),
+        pillarsHeading: fields.text({ label: "What I'd bring: heading" }),
         pillars: fields.array(
           fields.object({
             verb: fields.text({ label: 'Verb', validation: { isRequired: true } }),
@@ -186,6 +191,7 @@ export default config({
           }),
           { label: "What I'd bring", itemLabel: (props) => props.fields.verb.value || 'New pillar' }
         ),
+        longReadsHeading: fields.text({ label: 'Long reads: heading' }),
         longReads: fields.array(
           fields.object({
             eyebrow: fields.text({ label: 'Eyebrow' }),
@@ -200,7 +206,13 @@ export default config({
           }),
           { label: 'Read the long version', itemLabel: (props) => props.fields.title.value || 'New card' }
         ),
+        workHeading: fields.text({ label: 'Work history: heading', description: 'The jobs come from the Experience singleton.' }),
+        beforeCodeTitle: fields.text({ label: 'Before code: title' }),
+        beforeCodeDates: fields.text({ label: 'Before code: dates', description: 'e.g. UNTIL 2019' }),
         beforeCode: fields.text({ label: 'Before code (work history footnote)', multiline: true }),
+        alsoBuiltHeading: fields.text({ label: 'Also built: heading', description: 'The cards are the featured items in Projects.' }),
+        alsoBuiltLinkLabel: fields.text({ label: 'Also built: link to /projects' }),
+        roomsHeading: fields.text({ label: 'Rooms: heading' }),
         roomsKicker: fields.text({ label: 'Rooms intro' }),
         rooms: fields.array(
           fields.object({
@@ -260,6 +272,12 @@ export default config({
       path: 'src/content/projects',
       format: { data: 'json' },
       schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        intro: fields.text({ label: 'Intro', multiline: true }),
+        caseStudyHeading: fields.text({ label: 'Case study: heading', description: 'The cards are the homepage long reads that link under /projects/.' }),
+        highlightsHeading: fields.text({ label: 'Highlights: heading', description: 'Featured projects.' }),
+        restHeading: fields.text({ label: 'Everything else: heading' }),
+        caseStudyLinkLabel: fields.text({ label: 'Case study link label', description: 'Shown on rows that have a case study, e.g. Case study →' }),
         items: fields.array(
           fields.object({
             name: fields.text({ label: 'Name', validation: { isRequired: true } }),
@@ -610,6 +628,8 @@ export default config({
       path: 'src/content/now',
       format: { contentField: 'content' },
       schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        intro: rich('Intro'),
         lastUpdated: fields.date({ label: 'Last Updated' }),
         content: fields.markdoc({ label: 'Content' }),
       },
@@ -619,6 +639,8 @@ export default config({
       path: 'src/content/uses',
       format: { data: 'json' },
       schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        intro: fields.text({ label: 'Intro' }),
         categories: fields.array(
           fields.object({
             name: fields.text({ label: 'Category Name', validation: { isRequired: true } }),

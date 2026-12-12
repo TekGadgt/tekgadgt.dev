@@ -7,13 +7,13 @@ const categories = uses?.categories ?? [];
 
 <BaseLayout
   title="Uses — Ryan McGovern"
-  description="The tools, hardware, and software Ryan McGovern uses day to day."
+  description={uses?.metaDescription || undefined}
 >
   <div class="uses-page">
     <div class="uses-inner">
       <header class="uses-header">
         <h1 class="uses-heading">Uses</h1>
-        <p class="uses-subhead">The gear, software, and services I rely on.</p>
+        {uses?.intro && <p class="uses-subhead">{uses.intro}</p>}
       </header>
 
       {

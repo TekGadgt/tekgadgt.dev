@@ -1,4 +1,10 @@
 {
+  "metaDescription": "Things Ryan McGovern has built, starting with the CSS Daily case study.",
+  "intro": "Things I've built, starting with the one I'd show you first.",
+  "caseStudyHeading": "Case study",
+  "highlightsHeading": "Highlights",
+  "restHeading": "Everything else",
+  "caseStudyLinkLabel": "Case study →",
   "items": [
     {
       "name": "Iris",

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import Rich from '../components/shared/Rich.astro';
 import { reader } from '../lib/reader';
 import Markdoc from '@markdoc/markdoc';
 import '../styles/prose.css';
@@ -14,15 +15,13 @@ const contentHtml = contentResult
 
 <BaseLayout
   title="Now — Ryan McGovern"
-  description="What Ryan McGovern is currently focused on."
+  description={now?.metaDescription || undefined}
 >
   <div class="now-page">
     <div class="now-inner">
       <header class="now-header">
         <h1 class="now-heading">Now</h1>
-        <p class="now-about">
-          A <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now page</a> is a snapshot of what I'm currently up to.
-        </p>
+        {now?.intro && <p class="now-about"><Rich value={now.intro} inline /></p>}
         {now?.lastUpdated && (
           <time class="now-updated" datetime={now.lastUpdated}>
             Updated: {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(now.lastUpdated))}

@@ -12,13 +12,13 @@ const steps = levels.length;
 ---
 
 {levels.length > 0 && (
-  <Section id="climb" heading="The climb" kicker={homepage?.climbKicker}>
+  <Section id="climb" heading={homepage?.climbHeading ?? ''} kicker={homepage?.climbKicker}>
     <ol class="climb" style={`--steps: ${steps}`}>
       {next?.title && (
         <li class="step step--next" style={`--i: ${steps}`}>
           <div class="step-lv" aria-hidden="true"><small>NEXT</small><b>?</b></div>
           <div class="step-body">
-            <div class="step-date">YOUR TEAM</div>
+            {next.label && <div class="step-date">{next.label}</div>}
             <h3 class="step-title">{next.title}</h3>
             {next.body && <p class="step-text"><Copy text={next.body} /></p>}
             {next.linkUrl && next.linkLabel && <Chip label={next.linkLabel} href={next.linkUrl} variant="primary" />}
@@ -39,7 +39,7 @@ const steps = levels.length;
         </li>
       ))}
     </ol>
-    <p class="climb-foot">Read bottom to top. Each level links to the work.</p>
+    {homepage?.climbFootnote && <p class="climb-foot">{homepage.climbFootnote}</p>}
   </Section>
 )}
 

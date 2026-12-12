@@ -10,7 +10,7 @@ const pillars = homepage?.pillars ?? [];
 ---
 
 {pillars.length > 0 && (
-  <Section id="bring" heading="What I'd bring">
+  <Section id="bring" heading={homepage?.pillarsHeading ?? ''}>
     <div class="pillars">
       {pillars.map((pillar) => (
         <Card>

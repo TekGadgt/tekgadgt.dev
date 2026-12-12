@@ -10,7 +10,7 @@ const reads = homepage?.longReads ?? [];
 ---
 
 {reads.length > 0 && (
-  <Section id="long-reads" heading="Read the long version">
+  <Section id="long-reads" heading={homepage?.longReadsHeading ?? ''}>
     <div class="long-reads">
       {reads.map((read) => (
         <Card href={read.url} eyebrow={read.eyebrow} title={read.title} featured={read.featured} size="feature">

@@ -9,7 +9,7 @@ const rooms = homepage?.rooms ?? [];
 ---
 
 {rooms.length > 0 && (
-  <Section id="rooms" heading="Rooms I run" kicker={homepage?.roomsKicker}>
+  <Section id="rooms" heading={homepage?.roomsHeading ?? ''} kicker={homepage?.roomsKicker}>
     <ul class="rows">
       {rooms.map((room) => (
         <li class="row">

@@ -19,11 +19,11 @@ const rest = items.filter((project) => !project.featured);
 const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.startsWith('/projects/'));
 ---
 
-<BaseLayout title="Projects — Ryan McGovern" description="Things Ryan McGovern has built, starting with the CSS Daily case study.">
-  <PageHero title="Projects" sub="Things I've built, starting with the one I'd show you first." />
+<BaseLayout title="Projects — Ryan McGovern" description={projects?.metaDescription || undefined}>
+  <PageHero title="Projects" sub={projects?.intro || undefined} />
 
   {caseStudies.length > 0 && (
-    <Section id="case-study" heading="Case study">
+    <Section id="case-study" heading={projects?.caseStudyHeading ?? ''}>
       <div class="case-studies">
         {caseStudies.map((read) => (
           <Card href={read.url} eyebrow={read.eyebrow} title={read.title} featured={read.featured} size="feature">
@@ -40,13 +40,13 @@ const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.starts
   )}
 
   {featured.length > 0 && (
-    <Section id="highlights" heading="Highlights">
+    <Section id="highlights" heading={projects?.highlightsHeading ?? ''}>
       <ProjectCards projects={featured} />
     </Section>
   )}
 
   {rest.length > 0 && (
-    <Section id="everything-else" heading="Everything else">
+    <Section id="everything-else" heading={projects?.restHeading ?? ''}>
       <ul class="rows">
         {rest.map((project) => (
           <li class="row">
@@ -56,7 +56,7 @@ const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.starts
               ) : (
                 <span class="row-title">{project.name}</span>
               )}
-              {project.caseStudy && <a class="row-case" href={project.caseStudy}>Case study →</a>}
+              {project.caseStudy && <a class="row-case" href={project.caseStudy}>{projects?.caseStudyLinkLabel || 'Case study →'}</a>}
             </div>
             {project.description && <p class="row-text"><Copy text={project.description} /></p>}
             {project.techTags.length > 0 && (

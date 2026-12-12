@@ -16,7 +16,7 @@ function formatDate(date: string | null | undefined): string {
 ---
 
 {jobs.length > 0 && (
-  <Section id="worked" heading="Where I've worked">
+  <Section id="worked" heading={homepage?.workHeading ?? ''}>
     <ul class="rows">
       {jobs.map((job) => (
         <li class="row">
@@ -35,8 +35,8 @@ function formatDate(date: string | null | undefined): string {
       {homepage?.beforeCode && (
         <li class="row">
           <div class="row-top">
-            <span class="row-title">Before code</span>
-            <span class="row-date">UNTIL 2019</span>
+            <span class="row-title">{homepage.beforeCodeTitle}</span>
+            {homepage.beforeCodeDates && <span class="row-date">{homepage.beforeCodeDates}</span>}
           </div>
           <p class="row-text"><Copy text={homepage.beforeCode} /></p>
         </li>
