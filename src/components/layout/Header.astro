@@ -1,5 +1,10 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { reader } from '../../lib/reader';
+import { externalLinkProps } from '../../lib/links';
+
+const header = await reader.singletons.header.read();
+const cta = header?.ctaLabel && header.ctaUrl ? { label: header.ctaLabel, url: header.ctaUrl } : null;
 
 const navLinks = [
   { label: 'Projects', href: '/projects' },
@@ -44,6 +49,10 @@ function isActive(href: string): boolean {
         ))}
       </ul>
     </nav>
+
+    {cta && (
+      <a href={cta.url} class="nav-cta" {...externalLinkProps(cta.url)}>{cta.label}</a>
+    )}
 
     <div class="header-toggle">
       <ThemeToggle />
@@ -163,6 +172,41 @@ function isActive(href: string): boolean {
     outline-offset: 2px;
   }
 
+  /* Highlighted button (Header singleton). Blue, because yellow marks the current page */
+  .nav-cta {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 0.375rem 0.875rem;
+    font-family: var(--font-retro);
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-on-accent);
+    text-decoration: none;
+    background-color: var(--accent-secondary);
+    border: var(--border-width) solid var(--border-on-accent);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.1s, transform 0.1s;
+  }
+
+  .nav-cta:hover {
+    color: var(--text-on-accent);
+    box-shadow: var(--shadow-hover);
+    transform: translate(2px, 2px);
+  }
+
+  .nav-cta:active {
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    box-shadow: none;
+  }
+
+  .nav-cta:focus-visible {
+    outline: var(--border-width) solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
   /* Hamburger */
   .nav-hamburger {
     display: none;
@@ -203,6 +247,21 @@ function isActive(href: string): boolean {
     }
 
     .header-toggle {
+      margin-left: 0;
+      order: 3;
+    }
+
+    /* Keep the button visible on mobile: name … button, menu, theme */
+    .nav-cta {
+      order: 1;
+      margin-left: auto;
+    }
+
+    .nav-hamburger {
+      order: 2;
+    }
+
+    .header-inner:has(.nav-cta) .nav-hamburger {
       margin-left: 0;
     }
 

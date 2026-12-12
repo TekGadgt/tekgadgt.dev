@@ -715,6 +715,15 @@ export default config({
         ),
       },
     }),
+    header: singleton({
+      label: 'Header',
+      path: 'src/content/header',
+      format: { data: 'json' },
+      schema: {
+        ctaLabel: fields.text({ label: 'Button label', description: 'The blue button at the end of the nav. Leave empty to hide it.' }),
+        ctaUrl: fields.text({ label: 'Button URL' }),
+      },
+    }),
     footer: singleton({
       label: 'Footer',
       path: 'src/content/footer',
