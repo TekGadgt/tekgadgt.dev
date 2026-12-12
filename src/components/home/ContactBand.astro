@@ -63,10 +63,10 @@ const [homepage, footer] = await Promise.all([
     box-shadow: 2px 2px 0 var(--border-on-accent);
   }
 
-  /* Cream cards are a light-mode thing; in dark mode the button flips to cream on black */
+  /* In dark mode the button matches the dark cards, so its black border and shadow still show */
   :global([data-theme="dark"]) .contact-btn,
   :global([data-theme="dark"]) .contact-btn:hover {
-    background: #121212;
-    color: #fffdf7;
+    background: var(--surface-elevated);
+    color: var(--text);
   }
 </style>
