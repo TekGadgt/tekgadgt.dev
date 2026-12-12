@@ -634,6 +634,17 @@ export default config({
         content: fields.markdoc({ label: 'Content' }),
       },
     }),
+    blogPage: singleton({
+      label: 'Blog page',
+      path: 'src/content/blogPage',
+      format: { data: 'json' },
+      schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        intro: fields.text({ label: 'Intro' }),
+        rssTitle: fields.text({ label: 'RSS feed title' }),
+        rssDescription: fields.text({ label: 'RSS feed description' }),
+      },
+    }),
     uses: singleton({
       label: 'Uses',
       path: 'src/content/uses',

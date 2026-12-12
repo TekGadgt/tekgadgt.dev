@@ -3,15 +3,18 @@ import type { APIContext } from 'astro';
 import { reader } from '../lib/reader';
 
 export async function GET(context: APIContext) {
-  const posts = await reader.collections.posts.all();
+  const [posts, blogPage] = await Promise.all([
+    reader.collections.posts.all(),
+    reader.singletons.blogPage.read(),
+  ]);
 
   const publishedPosts = posts
     .filter((post) => !post.entry.draft)
     .sort((a, b) => new Date(b.entry.date).getTime() - new Date(a.entry.date).getTime());
 
   return rss({
-    title: 'Ryan McGovern',
-    description: 'Developer & Community Builder',
+    title: blogPage?.rssTitle || 'Ryan McGovern',
+    description: blogPage?.rssDescription || '',
     site: context.site ?? 'https://example.com',
     items: publishedPosts.map((post) => ({
       title: post.entry.title,
