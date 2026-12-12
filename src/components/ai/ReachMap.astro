@@ -42,7 +42,7 @@ const REGIONS: Record<string, Region> = {
     label: 'THE|AGENT',
     fill: '#FFD400',
     access: 'Its own user, no sudo',
-    text: "Runs on my server as its own service user, without sudo, so it can't become me or reach into other services. [Ryan: T3 or herdr] replaces Hermes here.",
+    text: "Runs on my server as its own service user, without sudo, so it can't become me or reach into other services. I'm testing T3 and herdr to replace Hermes here.",
   },
   W: {
     name: 'Its workspace',
@@ -152,7 +152,6 @@ const labels = Object.entries(REGIONS).map(([key, region]) => {
   return { key, cx, y: cy + 4 - (lines.length - 1) * 6.5, lines, fog: region.fog };
 });
 
-const stripPlaceholders = (text: string) => text.replace(/\[Ryan:[^\]]*\]/g, 'its harness');
 ---
 
 <div class="map-wrap" data-reach-map>
@@ -174,7 +173,7 @@ const stripPlaceholders = (text: string) => text.replace(/\[Ryan:[^\]]*\]/g, 'it
           class="map-region"
           tabindex="0"
           role="button"
-          aria-label={`${region.name}. ${region.access}. ${stripPlaceholders(region.text)}`}
+          aria-label={`${region.name}. ${region.access}. ${region.text}`}
           data-region={key}
         >
           <g class="cells">

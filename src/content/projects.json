@@ -108,7 +108,7 @@
     },
     {
       "name": "Job Application Pipeline",
-      "description": "Discovers listings from ATS feeds, RSS, and manual URLs, then applies deterministic blocklists and deduplication before spending agent tokens.",
+      "description": "Discovers listings from ATS feeds, RSS, and manual URLs, then applies deterministic blocklists and deduplication before spending agent tokens. I used it for a few months. It was far more than the job needed, and a Hermes cron replaced it, but it shaped how I build.",
       "url": "https://github.com/TekGadgt/Job-Application-Pipeline",
       "techTags": [
         "Python",

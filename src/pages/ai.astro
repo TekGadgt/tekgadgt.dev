@@ -42,8 +42,8 @@ const rules = [
   {
     title: 'Cheap checks before tokens',
     text: 'Do everything code can do before a model sees it, then send each step to the cheapest model that can handle it. Tests shouldn\'t spend tokens either.',
-    where: '[Ryan: the example to point at, now that the job pipeline is inactive]',
-    href: '',
+    where: 'My job application pipeline',
+    href: 'https://github.com/TekGadgt/Job-Application-Pipeline',
   },
   {
     title: 'Model output is untrusted input',
@@ -54,8 +54,8 @@ const rules = [
   {
     title: 'Say when AI was involved',
     text: "Posts that had AI help say so at the top, and a test makes sure the note can't silently disappear. The impact on the environment, the economy and creative work still matters to me.",
-    where: 'Bottom of this page',
-    href: '#tools',
+    where: 'The note at the top of each post',
+    href: '/blog/',
   },
 ];
 
@@ -65,12 +65,12 @@ const history = [
   { ver: 'v0.3', date: 'Jan – Mar 2026', tag: 'buff', text: 'Claude Code, with a written spec and plan before any code. 85 specs and plans by October.' },
   { ver: 'v0.4', date: 'Apr 1, 2026', tag: 'new', text: 'First version of this page: "AI assists, I decide."' },
   { ver: 'v0.5', date: 'Jun 10, 2026', tag: 'buff', text: 'CSS Daily starts measuring what the model made before it ships.' },
-  { ver: 'v0.6', date: 'Jul 2026', tag: 'buff', text: 'Cost-tiered pipeline: free filters, then Haiku, Sonnet, Opus. [Ryan: keep, matching your LV 5 call]' },
+  { ver: 'v0.6', date: 'Jul 2026', tag: 'buff', text: 'My job pipeline goes cost-tiered: free filters first, then Haiku, Sonnet, Opus.' },
   { ver: 'v0.7', date: 'Aug 2026', tag: 'new', text: 'A Hermes agent starts doing real work. At first it committed through my own account.' },
   { ver: 'v0.8', date: 'Sep 1, 2026', tag: 'fix', text: 'Gave the agent its own GitHub account and org, so its work is separate from mine.' },
   { ver: 'v0.9', date: 'Oct 14, 2026', tag: 'buff', text: 'Rewrote this page for multi-agent work: "AI can act, but I remain accountable."' },
   { ver: 'v0.10', date: 'Nov 2026', tag: 'buff', text: 'CSS Daily moves to Cloudflare, and production CPU logs, not guesses, decide its architecture.' },
-  { ver: 'v0.11', date: 'Dec 2026', tag: 'nerf', text: 'Hermes retired. [Ryan: T3 or herdr] takes over.' },
+  { ver: 'v0.11', date: 'Dec 2026', tag: 'nerf', text: 'Retiring Hermes. Testing T3 and herdr as replacements.' },
 ];
 
 const lab = [
@@ -254,14 +254,12 @@ const sessionZero = [
     </div>
   </Section>
 
-  <Section id="tools" heading="Tools, and how this page was made">
+  <Section id="tools" heading="Tools">
     <div class="prose">
       <p>
-        <b>Tools:</b> Claude and Claude Code most days, ChatGPT and Codex, and{' '}
-        <Copy text="[Ryan: T3 or herdr]" /> as the harness for my remote agents. I don't currently use AI image
+        <b>Tools:</b> Claude and Claude Code most days, plus ChatGPT and Codex. For my remote agents, I'm testing T3 and herdr as the harness. I don't currently use AI image
         generation tools.
       </p>
-      <p><Copy text="[Ryan: how this page and the site were made, once you've settled the disclosure question]" /></p>
       <p class="credit">
         Inspired by the <a href="https://www.bydamo.la/p/ai-manifesto" target="_blank" rel="noopener noreferrer">/ai manifesto</a>.
         Other sites with /ai pages are at <a href="https://slashai.page/" target="_blank" rel="noopener noreferrer">slashai.page</a>.
