@@ -70,6 +70,17 @@
       ]
     },
     {
+      "name": "Advent of Code 2026",
+      "description": "Solving Advent of Code in Rust, as a Laravel for Rust app, with a lesson for each day on the algorithm and the Rust behind it. A static Astro site publishes the answers and lessons, never the puzzle inputs.",
+      "url": "https://tekgadgt.github.io/AoC-2026/",
+      "techTags": [
+        "Rust",
+        "Laravel for Rust",
+        "Astro"
+      ],
+      "featured": false
+    },
+    {
       "name": "YOLOharness",
       "description": "A container-first CLI for running an AI coding agent inside a bounded, disposable Docker workspace.",
       "url": "https://github.com/TekGadgt-Org/YOLOharness",

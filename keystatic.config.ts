@@ -674,6 +674,45 @@ export default config({
         ),
       },
     }),
+    notFound: singleton({
+      label: '404 page',
+      path: 'src/content/notFound',
+      format: { data: 'json' },
+      schema: {
+        metaDescription: fields.text({ label: 'Meta Description' }),
+        versions: fields.array(
+          fields.object({
+            name: fields.text({
+              label: 'Name',
+              description: 'Only shown here, e.g. Default, Halloween, Rainy day.',
+              validation: { isRequired: true },
+            }),
+            active: fields.checkbox({
+              label: 'Use this one',
+              description: 'The first checked version is live after the next deploy. If none is checked, the first version is.',
+              defaultValue: false,
+            }),
+            heading: fields.text({ label: 'Heading' }),
+            message: rich('Message'),
+            image: fields.image({
+              label: 'Image (optional)',
+              directory: 'public/images/404',
+              publicPath: '/images/404/',
+            }),
+            imageAlt: fields.text({
+              label: 'Image description',
+              description: 'For screen readers. Leave empty if the image is only decoration.',
+            }),
+            linkLabel: fields.text({ label: 'Button label' }),
+            linkUrl: fields.text({ label: 'Button URL', defaultValue: '/' }),
+          }),
+          {
+            label: 'Versions',
+            itemLabel: (props) => `${props.fields.name.value || 'New version'}${props.fields.active.value ? ' (live)' : ''}`,
+          }
+        ),
+      },
+    }),
     footer: singleton({
       label: 'Footer',
       path: 'src/content/footer',

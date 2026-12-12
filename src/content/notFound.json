@@ -1,0 +1,15 @@
+{
+  "metaDescription": "This page doesn't exist.",
+  "versions": [
+    {
+      "name": "Default",
+      "active": true,
+      "heading": "Page Not Found",
+      "message": "You've ventured into the void. Nothing lives here — yet.",
+      "image": null,
+      "imageAlt": "",
+      "linkLabel": "Back to Home",
+      "linkUrl": "/"
+    }
+  ]
+}
