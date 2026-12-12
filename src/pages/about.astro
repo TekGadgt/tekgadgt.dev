@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AppearancesList from '../components/about/AppearancesList.astro';
+import Rooms from '../components/about/Rooms.astro';
 import { reader } from '../lib/reader';
 import Markdoc from '@markdoc/markdoc';
 import '../styles/prose.css';
@@ -27,6 +28,7 @@ const contentHtml = contentResult
         <article class="prose" set:html={contentHtml} />
       )}
 
+      <Rooms />
       <AppearancesList />
     </div>
   </div>

@@ -14,11 +14,11 @@ Personal portfolio and developer site for Ryan McGovern. Built with Astro and ma
 
 | Route | Description |
 | :--- | :--- |
-| `/` | Homepage: the climb, work history, rooms I run |
+| `/` | Homepage: receipts, the climb, what I'd bring, long reads |
 | `/projects` | Projects, highlights first (`/work` redirects here) |
 | `/projects/css-daily` | CSS Daily case study |
 | `/blog` | Blog index and posts (page text in the Blog page singleton) |
-| `/about` | About page |
+| `/about` | About page, rooms I run, appearances |
 | `/now` | What I'm up to right now |
 | `/uses` | Tools and setup |
 | `/ai` | AI usage transparency |

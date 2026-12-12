@@ -144,6 +144,13 @@ export default config({
         climbHeading: fields.text({ label: 'Climb: heading' }),
         climbKicker: fields.text({ label: 'Climb intro', multiline: true }),
         climbFootnote: fields.text({ label: 'Climb: note under the levels' }),
+        climbShowLatest: fields.integer({
+          label: 'Climb: levels shown before expanding',
+          description: 'The most recent levels stay visible; the rest open with a button. 0 shows them all.',
+          defaultValue: 3,
+        }),
+        climbExpandLabel: fields.text({ label: 'Climb: expand button', description: 'The hidden level range is added after it, e.g. (LV 1–4).' }),
+        climbCollapseLabel: fields.text({ label: 'Climb: collapse button' }),
         climb: fields.array(
           fields.object({
             dates: fields.text({ label: 'Dates', validation: { isRequired: true } }),
@@ -206,12 +213,16 @@ export default config({
           }),
           { label: 'Read the long version', itemLabel: (props) => props.fields.title.value || 'New card' }
         ),
-        workHeading: fields.text({ label: 'Work history: heading', description: 'The jobs come from the Experience singleton.' }),
-        beforeCodeTitle: fields.text({ label: 'Before code: title' }),
-        beforeCodeDates: fields.text({ label: 'Before code: dates', description: 'e.g. UNTIL 2019' }),
-        beforeCode: fields.text({ label: 'Before code (work history footnote)', multiline: true }),
-        alsoBuiltHeading: fields.text({ label: 'Also built: heading', description: 'The cards are the featured items in Projects.' }),
-        alsoBuiltLinkLabel: fields.text({ label: 'Also built: link to /projects' }),
+        contactLine: fields.text({ label: 'Closing line' }),
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+      },
+    }),
+    about: singleton({
+      label: 'About',
+      path: 'src/content/about',
+      format: { contentField: 'content' },
+      schema: {
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
         roomsHeading: fields.text({ label: 'Rooms: heading' }),
         roomsKicker: fields.text({ label: 'Rooms intro' }),
         rooms: fields.array(
@@ -223,16 +234,6 @@ export default config({
           }),
           { label: 'Rooms I run', itemLabel: (props) => props.fields.name.value || 'New room' }
         ),
-        contactLine: fields.text({ label: 'Closing line' }),
-        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
-      },
-    }),
-    about: singleton({
-      label: 'About',
-      path: 'src/content/about',
-      format: { contentField: 'content' },
-      schema: {
-        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
         content: fields.markdoc({ label: 'Content' }),
       },
     }),
@@ -304,7 +305,7 @@ export default config({
             }),
             featured: fields.checkbox({
               label: 'Featured',
-              description: 'Shown under "Also built" on the homepage and first on /projects.',
+              description: 'Shown first on /projects, under Highlights.',
               defaultValue: false,
             }),
           }),

@@ -58,6 +58,9 @@
   "climbHeading": "The climb",
   "climbKicker": "A lot of teams are somewhere on these stairs right now. Here's my way up, dated from my own commit history.",
   "climbFootnote": "Read bottom to top. Each level links to the work.",
+  "climbShowLatest": 3,
+  "climbExpandLabel": "Show the earlier levels",
+  "climbCollapseLabel": "Show only the latest",
   "climb": [
     {
       "dates": "Aug 2025",
@@ -159,7 +162,7 @@
         },
         {
           "label": "Rooms I run",
-          "url": "#rooms"
+          "url": "/about/#rooms"
         }
       ]
     }
@@ -190,46 +193,6 @@
         "Open problems"
       ],
       "featured": false
-    }
-  ],
-  "workHeading": "Where I've worked",
-  "beforeCodeTitle": "Before code",
-  "beforeCodeDates": "UNTIL 2019",
-  "beforeCode": "Phone repair, retail (briefly a store manager), then tech support at a web host. I got into this by taking things apart.",
-  "alsoBuiltHeading": "Also built",
-  "alsoBuiltLinkLabel": "Everything else I've built →",
-  "roomsHeading": "Rooms I run",
-  "roomsKicker": "\"Bring a project or just bring yourself.\"",
-  "rooms": [
-    {
-      "name": "Late Night Builders",
-      "role": "Organizer · since Feb 2024",
-      "body": "Monthly evening hangout for builders in Virginia Beach. No agenda, no talks. Anywhere from a handful of people to 25.",
-      "url": "https://www.meetup.com/757dev/"
-    },
-    {
-      "name": "Code & Coffee",
-      "role": "Co-host · since May 2026",
-      "body": "A coffee-shop meetup that moves around Hampton Roads. Bring the thing you're stuck on.",
-      "url": "https://www.meetup.com/757dev/"
-    },
-    {
-      "name": "Zero to Agent",
-      "role": "Co-host · Apr 2026",
-      "body": "A build night for people who had never opened a terminal, part of Vercel's v0 build week.",
-      "url": "https://www.meetup.com/aicollectivehr/"
-    },
-    {
-      "name": "HTML Day Hampton Roads",
-      "role": "Co-organizer · Aug 2026",
-      "body": "Everyone wrote HTML by hand, AI-free on purpose. About 50 people over the day, by our estimate.",
-      "url": "/blog/html-day-2026/"
-    },
-    {
-      "name": "Hacktoberfest Hack Day",
-      "role": "Co-host · Oct 2026",
-      "body": "A day of building with open-source AI and open-weight models.",
-      "url": "https://events.mlh.com/events/14937-hacktoberfest-hack-day-hampton-x-revolutionva"
     }
   ],
   "contactLine": "Hiring for AI engineering on a remote team? I'd love to hear about it.",

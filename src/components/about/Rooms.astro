@@ -1,15 +1,17 @@
 ---
-import Section from '../shared/Section.astro';
+// The groups and events I run, on /about (moved from the homepage)
 import Copy from '../shared/Copy.astro';
 import { reader } from '../../lib/reader';
 import { externalLinkProps } from '../../lib/links';
 
-const homepage = await reader.singletons.homepage.read();
-const rooms = homepage?.rooms ?? [];
+const about = await reader.singletons.about.read();
+const rooms = about?.rooms ?? [];
 ---
 
 {rooms.length > 0 && (
-  <Section id="rooms" heading={homepage?.roomsHeading ?? ''} kicker={homepage?.roomsKicker}>
+  <section class="rooms" id="rooms" aria-labelledby="rooms-heading">
+    <h2 class="rooms__heading" id="rooms-heading">{about?.roomsHeading}</h2>
+    {about?.roomsKicker && <p class="rooms__kicker">{about.roomsKicker}</p>}
     <ul class="rows">
       {rooms.map((room) => (
         <li class="row">
@@ -25,10 +27,29 @@ const rooms = homepage?.rooms ?? [];
         </li>
       ))}
     </ul>
-  </Section>
+  </section>
 )}
 
 <style>
+  /* Heading matches the Appearances section below it */
+  .rooms {
+    margin-top: 3rem;
+  }
+
+  .rooms__heading {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: var(--border-width) solid var(--border-divider);
+  }
+
+  .rooms__kicker {
+    margin: -0.5rem 0 1rem;
+    color: var(--text-soft);
+  }
+
   .rows {
     list-style: none;
     display: flex;

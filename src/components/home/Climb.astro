@@ -9,11 +9,14 @@ const levels = homepage?.climb ?? [];
 const next = homepage?.climbNext;
 // Highest step first; each step sits one indent further right than the one below it
 const steps = levels.length;
+// The most recent levels stay visible; older ones open with a button (all show without JS)
+const showLatest = homepage?.climbShowLatest ?? 0;
+const hiddenCount = showLatest > 0 && showLatest < steps ? steps - showLatest : 0;
 ---
 
 {levels.length > 0 && (
   <Section id="climb" heading={homepage?.climbHeading ?? ''} kicker={homepage?.climbKicker}>
-    <ol class="climb" style={`--steps: ${steps}`}>
+    <ol class="climb" id="climb-levels" style={`--steps: ${steps}`} data-climb>
       {next?.title && (
         <li class="step step--next" style={`--i: ${steps}`}>
           <div class="step-lv" aria-hidden="true"><small>NEXT</small><b>?</b></div>
@@ -26,7 +29,7 @@ const steps = levels.length;
         </li>
       )}
       {levels.map((level, index) => ({ level, number: index + 1 })).reverse().map(({ level, number }) => (
-        <li class:list={['step', number <= 3 && `step--lv${number}`]} style={`--i: ${number - 1}`}>
+        <li class:list={['step', number <= 3 && `step--lv${number}`, number <= hiddenCount && 'step--older']} style={`--i: ${number - 1}`}>
           <div class="step-lv" aria-hidden="true"><small>LV</small><b>{number}</b></div>
           <div class="step-body">
             <div class="step-date">
@@ -39,11 +42,74 @@ const steps = levels.length;
         </li>
       ))}
     </ol>
+    {hiddenCount > 0 && (
+      <button
+        type="button"
+        class="climb-toggle"
+        aria-controls="climb-levels"
+        aria-expanded="true"
+        data-climb-toggle
+        data-expand={`${homepage?.climbExpandLabel || 'Show the earlier levels'} (LV 1–${hiddenCount})`}
+        data-collapse={homepage?.climbCollapseLabel || 'Show only the latest'}
+        hidden
+      ></button>
+    )}
     {homepage?.climbFootnote && <p class="climb-foot">{homepage.climbFootnote}</p>}
   </Section>
 )}
 
+<script>
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-climb-toggle]')) {
+    const list = document.getElementById(toggle.getAttribute('aria-controls')!);
+    if (!list) continue;
+    const set = (expanded: boolean) => {
+      list.classList.toggle('climb--collapsed', !expanded);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = (expanded ? toggle.dataset.collapse : toggle.dataset.expand) ?? '';
+    };
+    set(false);
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+  }
+</script>
+
 <style>
+  .climb--collapsed .step--older {
+    display: none;
+  }
+
+  .climb-toggle {
+    display: block;
+    margin: 1.25rem 0 0 auto;
+    padding: 0.6rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: background-color 0.1s, color 0.1s, box-shadow 0.1s, transform 0.1s;
+  }
+
+  .climb-toggle:hover {
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    box-shadow: var(--shadow-hover);
+    transform: translate(2px, 2px);
+  }
+
+  .climb-toggle:active {
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    box-shadow: none;
+  }
+
+  .climb-toggle:focus-visible {
+    outline: var(--border-width) solid var(--accent-secondary);
+    outline-offset: 2px;
+  }
+
   .climb {
     --indent: min(5%, 3rem);
     list-style: none;
