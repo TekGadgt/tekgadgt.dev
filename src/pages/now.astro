@@ -21,7 +21,7 @@ const contentHtml = contentResult
     <div class="now-inner">
       <header class="now-header">
         <h1 class="now-heading">Now</h1>
-        {now?.intro && <p class="now-about"><Rich value={now.intro} inline /></p>}
+        {now?.intro && <p class="now-about">{now.intro}</p>}
         {now?.lastUpdated && (
           <time class="now-updated" datetime={now.lastUpdated}>
             Updated: {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(now.lastUpdated))}
@@ -34,6 +34,8 @@ const contentHtml = contentResult
       ) : (
         <p class="now-empty">No content yet.</p>
       )}
+
+      {now?.credit && <p class="now-credit"><Rich value={now.credit} inline /></p>}
     </div>
   </div>
 </BaseLayout>
@@ -76,6 +78,13 @@ const contentHtml = contentResult
     color: var(--text);
     opacity: 0.5;
     margin-top: 0.5rem;
+  }
+
+  .now-credit {
+    margin-top: 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-soft);
   }
 
   .now-empty {

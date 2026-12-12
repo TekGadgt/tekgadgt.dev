@@ -629,8 +629,9 @@ export default config({
       format: { contentField: 'content' },
       schema: {
         metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
-        intro: rich('Intro'),
+        intro: fields.text({ label: 'Intro' }),
         lastUpdated: fields.date({ label: 'Last Updated' }),
+        credit: rich('Credit line', 'Shown at the bottom of the page.'),
         content: fields.markdoc({ label: 'Content' }),
       },
     }),
