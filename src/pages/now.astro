@@ -21,12 +21,14 @@ const contentHtml = contentResult
     <div class="now-inner">
       <header class="now-header">
         <h1 class="now-heading">Now</h1>
-        {now?.intro && <p class="now-about">{now.intro}</p>}
-        {now?.lastUpdated && (
-          <time class="now-updated" datetime={now.lastUpdated}>
-            Updated: {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(now.lastUpdated))}
-          </time>
-        )}
+        <div class="now-meta">
+          {now?.intro && <p class="now-about">{now.intro}</p>}
+          {now?.lastUpdated && (
+            <time class="now-updated" datetime={now.lastUpdated}>
+              Updated: {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(now.lastUpdated))}
+            </time>
+          )}
+        </div>
       </header>
 
       {contentHtml ? (
@@ -71,13 +73,21 @@ const contentHtml = contentResult
     margin: 0;
   }
 
+  /* Intro left, date right; the date wraps under the intro when there isn't room */
+  .now-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
   .now-updated {
-    display: block;
+    white-space: nowrap;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--text);
     opacity: 0.5;
-    margin-top: 0.5rem;
   }
 
   .now-credit {
