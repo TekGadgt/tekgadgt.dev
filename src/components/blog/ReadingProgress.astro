@@ -49,11 +49,12 @@
 </script>
 
 <style>
+  /* Rendered inside the sticky header (BaseLayout's "header" slot), so it moves with it,
+     including during overscroll, and sits under the header at any header height */
   .reading-progress {
-    position: fixed;
-    top: calc(4rem + var(--border-width));
+    position: absolute;
+    top: calc(100% + var(--border-width));
     left: 0;
-    z-index: 90;
     width: 100%;
     height: 0.625rem;
     overflow: hidden;

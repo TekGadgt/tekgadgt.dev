@@ -51,7 +51,7 @@ const imageUrl = new URL(image, Astro.site);
     </script>
   </head>
   <body>
-    <Header />
+    <Header><slot name="header" /></Header>
     <main class="main-content">
       <slot />
     </main>
