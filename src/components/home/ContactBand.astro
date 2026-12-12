@@ -63,10 +63,8 @@ const [homepage, footer] = await Promise.all([
     box-shadow: 2px 2px 0 var(--border-on-accent);
   }
 
-  /* In dark mode the button matches the dark cards, so its black border and shadow still show */
-  :global([data-theme="dark"]) .contact-btn,
-  :global([data-theme="dark"]) .contact-btn:hover {
-    background: var(--surface-elevated);
-    color: var(--text);
+  /* Cream in both themes: the band is always yellow, and dark text needs a light button */
+  :global([data-theme="dark"]) .contact-btn {
+    background: #fffdf7;
   }
 </style>
