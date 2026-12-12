@@ -6,14 +6,8 @@
       "name": "Development",
       "items": [
         {
-          "name": "Hermes Agent",
-          "description": "Agent Harness",
-          "url": "https://hermes-agent.nousresearch.com"
-        },
-        {
-          "name": "Discord",
-          "description": "Chat app, agent communication",
-          "url": "https://discord.com"
+          "name": "T3 Codes & Herdr",
+          "description": "Agent Tooling (Currently Testing)"
         },
         {
           "name": "Ghostty",
