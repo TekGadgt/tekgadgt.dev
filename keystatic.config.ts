@@ -685,7 +685,7 @@ export default config({
       path: 'src/content/header',
       format: { data: 'json' },
       schema: {
-        ctaLabel: fields.text({ label: 'Button label', description: 'The blue button at the end of the nav. Leave empty to hide it.' }),
+        ctaLabel: fields.text({ label: 'Button label', description: 'The blue button at the end of the nav. Leave empty to hide it. Links to other sites get an arrow automatically.' }),
         ctaUrl: fields.text({ label: 'Button URL' }),
       },
     }),
