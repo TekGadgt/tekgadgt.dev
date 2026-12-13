@@ -491,42 +491,6 @@ export default config({
         credits: rich('Credits'),
       },
     }),
-    experience: singleton({
-      label: 'Experience',
-      path: 'src/content/experience',
-      format: { data: 'json' },
-      schema: {
-        items: fields.array(
-          fields.object({
-            company: fields.text({ label: 'Company', validation: { isRequired: true } }),
-            role: fields.text({ label: 'Role', validation: { isRequired: true } }),
-            startDate: fields.date({ label: 'Start Date' }),
-            endDate: fields.date({ label: 'End Date' }),
-            location: fields.text({ label: 'Location' }),
-            employmentType: fields.text({ label: 'Employment Type' }),
-            summary: fields.text({ label: 'Summary', multiline: true }),
-            impact: fields.array(
-              fields.text({ label: 'Impact' }),
-              { label: 'Impact Items', itemLabel: (props) => props.value || 'New Impact' }
-            ),
-            tech: fields.array(
-              fields.text({ label: 'Technology' }),
-              { label: 'Technologies', itemLabel: (props) => props.value || 'New Tech' }
-            ),
-            url: fields.url({ label: 'URL' }),
-            featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
-          }),
-          {
-            label: 'Experience',
-            itemLabel: (props) => {
-              const company = props.fields.company.value;
-              const role = props.fields.role.value;
-              return company && role ? `${role} @ ${company}` : 'New Position';
-            },
-          }
-        ),
-      },
-    }),
     ai: singleton({
       label: 'AI',
       path: 'src/content/ai',

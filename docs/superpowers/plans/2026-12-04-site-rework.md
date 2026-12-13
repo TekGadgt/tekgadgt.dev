@@ -45,12 +45,15 @@ Anything only Ryan can supply is written as `[Ryan: …]` in content and renders
    - Resume PDF link without the phone number (placeholder until the PDF exists).
    - Remove `netlify.toml` once Netlify is deleted.
 
+## After the five phases (Dec 12)
+
+- All page copy moved into Keystatic, including `/ai`, the CSS Daily case study (`cssDaily` singleton), section headings, the 404 page (versions with an optional image), the blog page and a Header singleton for the nav's Resume button. Rich text uses `fields.markdoc.inline`, rendered by `Rich.astro`.
+- Friend feedback (recruiter view): homepage cut to Hero, Receipts, The climb (latest levels, expandable), What I'd bring, Long reads, Contact. Work history and Also built removed (the resume and `/projects` cover them); Rooms I run moved to `/about`; the Experience singleton deleted.
+- Pixel font only in the nav (16px) and display-size numbers; small text is IBM Plex Mono at 13–14px. Nav collapses below 1040px.
+- Edit on the branch preview's `/keystatic` via the branch URL; local Keystatic doesn't run under workerd.
+
 ## Waiting on Ryan
 
-- Hand-written drafts: the hero intro, "Calls I made", and `/ai`.
-- The per-puzzle table rows for Oct 28 – Dec, from the provider portals.
-- The resume PDF.
-- Climb LV5 (job pipeline): keep it, replace it, or drop it.
-- The Hermes replacement (Sesh or T3), for the climb and `/ai`.
-
-The Trader bullets carry no numbers, by decision (status doc), so they need no placeholders.
+- The 6 placeholders: hero intro, "Calls I made" (intro and three reasons), and one `/ai` unsolved item.
+- A full copy review before merging.
+- Deleting the Netlify site before merging.
