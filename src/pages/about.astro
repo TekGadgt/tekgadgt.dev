@@ -2,6 +2,7 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AppearancesList from '../components/about/AppearancesList.astro';
 import Rooms from '../components/about/Rooms.astro';
+import Climb from '../components/about/Climb.astro';
 import { reader } from '../lib/reader';
 import Markdoc from '@markdoc/markdoc';
 import '../styles/prose.css';
@@ -15,8 +16,8 @@ const contentHtml = contentResult
 ---
 
 <BaseLayout
-  title="About — Ryan McGovern"
-  description={about?.metaDescription ?? 'About Ryan McGovern — developer and community builder.'}
+  title="About · Ryan McGovern"
+  description={about?.metaDescription ?? 'About Ryan McGovern: developer and community builder.'}
 >
   <div class="about-page">
     <div class="about-inner">
@@ -28,6 +29,7 @@ const contentHtml = contentResult
         <article class="prose" set:html={contentHtml} />
       )}
 
+      <Climb />
       <Rooms />
       <AppearancesList />
     </div>

@@ -15,8 +15,6 @@ const homepage = await reader.singletons.homepage.read();
           {homepage?.heroHeading}{' '}
           {homepage?.heroHighlight && <span class="hero-highlight">{homepage.heroHighlight}</span>}
         </h1>
-        {homepage?.bioText && <p class="hero-bio"><Copy text={homepage.bioText} /></p>}
-
         <div class="hero-meta">
           {homepage?.statusText && <span class="status-badge">{homepage.statusText}</span>}
           {(homepage?.heroLinks ?? []).length > 0 && (
@@ -125,14 +123,6 @@ const homepage = await reader.singletons.homepage.read();
   :global([data-theme="dark"]) .hero-highlight {
     background: none;
     color: var(--accent-primary);
-  }
-
-  .hero-bio {
-    font-size: 1.125rem;
-    line-height: var(--line-height-body);
-    color: var(--text);
-    max-width: 60ch;
-    margin: 0 0 1.5rem;
   }
 
   .hero-meta {

@@ -1,103 +1,79 @@
 ---
+// Proof: big headline figures, each linking to where it's shown. Data keys keep the old "receipts" name.
+import Section from '../shared/Section.astro';
+import Card from '../shared/Card.astro';
 import { reader } from '../../lib/reader';
-import { externalLinkProps } from '../../lib/links';
 
 const homepage = await reader.singletons.homepage.read();
-const receipts = homepage?.receipts ?? [];
+const tiles = homepage?.receipts ?? [];
 ---
 
-{receipts.length > 0 && (
-  <section class="receipts" aria-label="Receipts">
-    <div class="receipts-inner">
-      {homepage?.receiptsLabel && <span class="receipts-label">{homepage.receiptsLabel}</span>}
-      <ul class="receipts-list">
-        {receipts.map((item) => {
-          const content = (
-            <Fragment>
-              {item.lead && <strong>{item.lead}</strong>}{item.lead && ' '}{item.text}
-            </Fragment>
-          );
-          return (
-            <li class="receipts-item">
-              {item.url ? (
-                <a href={item.url} class="receipts-link" {...externalLinkProps(item.url)}>{content}</a>
-              ) : (
-                <span class="receipts-text">{content}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  </section>
+{tiles.length > 0 && (
+  <Section id="proof" heading={homepage?.receiptsLabel || 'Proof'}>
+    <ul class="proof">
+      {tiles.map((tile) => (
+        <li class:list={['proof-tile', tile.wide && 'proof-tile--wide']}>
+          <Card href={tile.url || null}>
+            {tile.lead && <span class="proof-lead">{tile.lead}</span>}
+            <span class="proof-text">{tile.text}</span>
+          </Card>
+        </li>
+      ))}
+    </ul>
+  </Section>
 )}
 
 <style>
-  .receipts {
-    background-color: var(--surface-subtle);
-    border-top: var(--border-width) solid var(--border);
-    border-bottom: var(--border-width) solid var(--border);
-  }
-
-  .receipts-inner {
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 0.9rem 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-  }
-
-  .receipts-label {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    color: var(--text);
-    opacity: 0.7;
-    white-space: nowrap;
-  }
-
-  .receipts-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0;
+  .proof {
     list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: dense;
+    gap: 1.5rem;
   }
 
-  .receipts-item {
+  .proof-tile {
     display: flex;
-    align-items: baseline;
   }
 
-  .receipts-item + .receipts-item::before {
-    content: '/';
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    opacity: 0.4;
-    padding: 0 0.6rem;
+  .proof-tile > :global(.card) {
+    flex: 1;
   }
 
-  .receipts-link,
-  .receipts-text {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--text);
+  .proof-tile--wide {
+    grid-column: span 2;
   }
 
-  .receipts-link {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+  .proof-lead {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+    padding-right: 1.5rem;
   }
 
-  .receipts-link:hover {
-    color: var(--link-hover);
+  .proof-text {
+    display: block;
+    font-size: 0.9688rem;
+    color: var(--text-soft);
+    padding-right: 1.5rem;
   }
 
-  .receipts-link strong,
-  .receipts-text strong {
-    font-weight: 600;
+  @media (max-width: 860px) {
+    .proof {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .proof {
+      grid-template-columns: 1fr;
+    }
+
+    .proof-tile--wide {
+      grid-column: auto;
+    }
   }
 </style>

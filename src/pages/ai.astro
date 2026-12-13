@@ -17,15 +17,8 @@ if (!ai) throw new Error('Missing src/content/ai.mdoc');
 const dayToDayHtml = renderRich((await ai.content()).node);
 ---
 
-<BaseLayout title="AI — Ryan McGovern" description={ai.metaDescription || 'How Ryan McGovern uses AI as a developer.'}>
-  <PageHero eyebrow={ai.heroEyebrow} title={ai.heroTitle} sub={ai.heroSub}>
-    <div class="meta-row">
-      <Chip label="The rules" href="#rules" />
-      <Chip label="The map" href="#map" />
-      <Chip label="How I got here" href="#history" />
-      <Chip label="Not figured out yet" href="#unsolved" />
-    </div>
-  </PageHero>
+<BaseLayout title="AI · Ryan McGovern" description={ai.metaDescription || 'How Ryan McGovern uses AI as a developer.'}>
+  <PageHero eyebrow={ai.heroEyebrow} title={ai.heroTitle} sub={ai.heroSub} />
 
   <Section id="rules" heading={ai.rulesSection.heading} kicker={ai.rulesSection.kicker}>
     <ul class="rules">
@@ -131,12 +124,6 @@ const dayToDayHtml = renderRich((await ai.content()).node);
 </BaseLayout>
 
 <style>
-  .meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
   .rules {
     list-style: none;
     display: grid;

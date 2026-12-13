@@ -11,7 +11,7 @@ const page = await reader.singletons.cssDaily.read();
 if (!page) throw new Error('Missing src/content/cssDaily.json');
 ---
 
-<BaseLayout title={`${page.title} — Ryan McGovern`} description={page.metaDescription}>
+<BaseLayout title={`${page.title} · Ryan McGovern`} description={page.metaDescription}>
   <PageHero title={page.title} crumb={{ label: 'Projects', href: '/projects/' }} sub={page.sub}>
     <div class="meta-row">
       {page.heroChips.map((chip) => (

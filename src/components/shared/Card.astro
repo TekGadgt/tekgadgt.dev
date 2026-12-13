@@ -6,17 +6,15 @@ interface Props {
   href?: string | null;
   eyebrow?: string | null;
   title?: string | null;
-  featured?: boolean;
   size?: 'default' | 'feature';
 }
 
-const { href, eyebrow, title, featured = false, size = 'default' } = Astro.props;
+const { href, eyebrow, title, size = 'default' } = Astro.props;
 const Tag = href ? 'a' : 'div';
 const linkProps = href ? { href, ...externalLinkProps(href) } : {};
 ---
 
 <Tag class:list={['card', `card--${size}`, href && 'card--link']} {...linkProps}>
-  {featured && <span class="card-featured">FEATURED</span>}
   {eyebrow && <span class="card-eyebrow">{eyebrow}</span>}
   {title && <h3 class="card-title">{title}</h3>}
   <slot />
@@ -84,25 +82,6 @@ const linkProps = href ? { href, ...externalLinkProps(href) } : {};
     font-size: 0.8rem;
     line-height: 1;
     color: #fff;
-  }
-
-  .card-featured {
-    position: absolute;
-    top: 0;
-    right: 12px;
-    transform: translateY(-55%);
-    z-index: 3;
-    pointer-events: none;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    padding: 0.32rem 0.62rem;
-    color: #121212;
-    background: var(--accent-primary);
-    border: 2px solid var(--border-on-accent);
-    box-shadow: 2px 2px 0 var(--border-on-accent);
-    outline: 3px solid var(--bg);
   }
 
   .card-eyebrow {

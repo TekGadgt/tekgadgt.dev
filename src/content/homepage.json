@@ -2,7 +2,6 @@
   "tagline": "Ryan McGovern · Shipping since 2019",
   "heroHeading": "I build tools people actually use.",
   "heroHighlight": "Lately, I build them with agents.",
-  "bioText": "[Ryan: hero intro, two or three sentences in your own words: where you've shipped, the climb from autocomplete to agents, and what you want next]",
   "statusText": "Open to AI engineering roles · remote",
   "heroLinks": [
     {
@@ -27,144 +26,55 @@
     }
   ],
   "heroImage": "/images/heroImage.jpg",
-  "receiptsLabel": "RECEIPTS",
+  "receiptsLabel": "Proof",
   "receipts": [
     {
-      "lead": "CSS Daily:",
-      "text": "a new AI-written puzzle every day since Mar 5",
-      "url": "/projects/css-daily/"
+      "lead": "Daily since Mar 5",
+      "text": "A new AI-written CSS Daily puzzle every morning",
+      "url": "/projects/css-daily/",
+      "wide": false
     },
     {
       "lead": "98%",
-      "text": "fit their frame on the first try",
-      "url": "/projects/css-daily/#first-try"
+      "text": "of puzzles fit their frame on the first try",
+      "url": "/projects/css-daily/#first-try",
+      "wide": false
     },
     {
       "lead": "−55%",
       "text": "daily generation cost after a measured model switch",
-      "url": "/projects/css-daily/#cost"
+      "url": "/projects/css-daily/#cost",
+      "wide": false
     },
     {
-      "lead": "",
-      "text": "Played on camera by Kevin Powell and Cassidy Williams",
-      "url": "https://www.youtube.com/watch?v=bwn1lIQUPLE"
+      "lead": "Kevin Powell & Cassidy Williams",
+      "text": "played CSS Daily on camera",
+      "url": "https://www.youtube.com/watch?v=bwn1lIQUPLE",
+      "wide": true
     },
     {
-      "lead": "Zero to Agent:",
-      "text": "co-hosted for first-time builders",
-      "url": "https://www.meetup.com/aicollectivehr/"
+      "lead": "Zero to Agent",
+      "text": "co-hosted a build night for first-time builders",
+      "url": "https://www.meetup.com/aicollectivehr/",
+      "wide": false
     }
   ],
-  "climbHeading": "The climb",
-  "climbKicker": "A lot of teams are somewhere on these stairs right now. Here's my way up, dated from my own commit history.",
-  "climbFootnote": "Read bottom to top. Each level links to the work.",
-  "climbShowLatest": 3,
-  "climbExpandLabel": "Show the earlier levels",
-  "climbCollapseLabel": "Show only the latest",
-  "climb": [
-    {
-      "dates": "Aug 2025",
-      "title": "Prompt to app",
-      "body": "GitHub Spark generated a whole RuneScape stats dashboard in an afternoon.",
-      "linkLabel": "runescape-stats-dash",
-      "linkUrl": "https://github.com/TekGadgt/runescape-stats-dash"
-    },
-    {
-      "dates": "Nov 2025",
-      "title": "The agent opens the PR",
-      "body": "Copilot's coding agent started opening pull requests on my relic picker. Same month, Copilot agent mode on CodeTV's Web Dev Challenge.",
-      "linkLabel": "Agent PRs",
-      "linkUrl": "https://github.com/TekGadgt/leagues_relic_picker/pulls?q=is%3Apr"
-    },
-    {
-      "dates": "Jan – Mar 2026",
-      "title": "Spec before code",
-      "body": "Moved to Claude Code and started writing the design spec and the plan before any code. 85 of them by October, across 13 repos.",
-      "linkLabel": "Example specs",
-      "linkUrl": "https://github.com/TekGadgt/tekgadgt.dev/tree/main/docs/superpowers"
-    },
-    {
-      "dates": "Mar – Jun 2026",
-      "title": "AI in production, checked against reality",
-      "body": "CSS Daily: an AI writes a new puzzle every morning. Since June each one is rendered in a real browser and measured before it ships. If it doesn't fit, the real numbers go back to the model.",
-      "linkLabel": "CSS Daily story",
-      "linkUrl": "/projects/css-daily/"
-    },
-    {
-      "dates": "Jul 2026",
-      "title": "Spend tokens on purpose",
-      "body": "My job application pipeline ran for months: dedupe and blocklists in plain code, then the cheapest model that could handle each step. It was far more machinery than the job needed, and a Hermes cron replaced it. The habit stuck.",
-      "linkLabel": "The pipeline",
-      "linkUrl": "https://github.com/TekGadgt/Job-Application-Pipeline"
-    },
-    {
-      "dates": "Aug – Sep 2026",
-      "title": "Agents get their own keys, and limits",
-      "body": "My agent ran as its own service user, with no sudo, on a separate server. Since Sep 1 it has its own GitHub account and org, with a key scoped to its own user: it can publish to the org, but it can't push to my repos.",
-      "linkLabel": "What it can reach",
-      "linkUrl": "/ai/"
-    },
-    {
-      "dates": "Nov 2026",
-      "title": "Let production logs decide",
-      "body": "Moved CSS Daily to Cloudflare Workers, D1 and R2 on the free plan. When the logs showed one endpoint using 7–13 ms of CPU against a 10 ms limit, I took out the framework adapter and wrote a 4.6 KB Worker instead.",
-      "linkLabel": "The Cloudflare move",
-      "linkUrl": "/projects/css-daily/#cloudflare"
-    }
-  ],
-  "climbNext": {
-    "label": "YOUR TEAM",
-    "title": "Do this with a team",
-    "body": "Everything below I did on my own projects. The next level is doing it alongside other people, on a product with customers. That's the job I'm looking for.",
-    "linkLabel": "Talk to me →",
-    "linkUrl": "mailto:ryan@tekgadgt.com"
-  },
   "pillarsHeading": "What I'd bring",
   "pillars": [
     {
       "verb": "Ship it",
       "color": "primary",
-      "body": "I put AI where it does real work, then check the result against reality instead of trusting what the model says it made.",
-      "chips": [
-        {
-          "label": "Daily since Mar 5",
-          "url": "/projects/css-daily/"
-        },
-        {
-          "label": "98% first try",
-          "url": "/projects/css-daily/#first-try"
-        }
-      ]
+      "body": "I put AI where it does real work, then check the result against reality instead of trusting what the model says it made."
     },
     {
       "verb": "Let people break it",
       "color": "secondary",
-      "body": "Ship early, say so when it breaks, fix what people report. CSS Daily got a Tailwind mode ten days after someone asked for one to use with their team.",
-      "chips": [
-        {
-          "label": "Asked Mar 7 · shipped Mar 17",
-          "url": ""
-        },
-        {
-          "label": "Outage fixed same day",
-          "url": "/projects/css-daily/"
-        }
-      ]
+      "body": "Ship early, say so when it breaks, fix what people report. CSS Daily got a Tailwind mode ten days after someone asked for one to use with their team."
     },
     {
       "verb": "Help somebody else build",
       "color": "tertiary",
-      "body": "Build nights for people who'd never opened a terminal, an AI-free HTML day, and Trader Interactive's first internal learning day, with ~500 attendees.",
-      "chips": [
-        {
-          "label": "Day of Learning · ~500",
-          "url": ""
-        },
-        {
-          "label": "Rooms I run",
-          "url": "/about/#rooms"
-        }
-      ]
+      "body": "Build nights for people who'd never opened a terminal, an AI-free HTML day, and Trader Interactive's first internal learning day, with ~500 attendees."
     }
   ],
   "longReadsHeading": "Read the long version",
@@ -179,8 +89,7 @@
         "Playwright",
         "Cloudflare Workers",
         "D1 + R2"
-      ],
-      "featured": true
+      ]
     },
     {
       "eyebrow": "How I work",
@@ -191,8 +100,7 @@
         "Agents",
         "Accountability",
         "Open problems"
-      ],
-      "featured": false
+      ]
     }
   ],
   "contactLine": "Hiring for AI engineering on a remote team? I'd love to hear about it.",

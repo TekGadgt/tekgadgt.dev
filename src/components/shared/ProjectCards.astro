@@ -5,6 +5,7 @@ import Copy from './Copy.astro';
 
 interface Project {
   name: string;
+  dates?: string | null;
   description?: string | null;
   proves?: string | null;
   url?: string | null;
@@ -16,7 +17,7 @@ const { projects } = Astro.props as { projects: readonly Project[] };
 
 <div class="project-cards">
   {projects.map((project) => (
-    <Card href={project.url || null} title={project.name}>
+    <Card href={project.url || null} eyebrow={project.dates || null} title={project.name}>
       {(project.proves || project.description) && (
         <p class="card-text"><Copy text={project.proves || project.description} /></p>
       )}

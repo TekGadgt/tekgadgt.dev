@@ -19,14 +19,14 @@ const rest = items.filter((project) => !project.featured);
 const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.startsWith('/projects/'));
 ---
 
-<BaseLayout title="Projects — Ryan McGovern" description={projects?.metaDescription || undefined}>
+<BaseLayout title="Projects · Ryan McGovern" description={projects?.metaDescription || undefined}>
   <PageHero title="Projects" sub={projects?.intro || undefined} />
 
   {caseStudies.length > 0 && (
     <Section id="case-study" heading={projects?.caseStudyHeading ?? ''}>
       <div class="case-studies">
         {caseStudies.map((read) => (
-          <Card href={read.url} eyebrow={read.eyebrow} title={read.title} featured={read.featured} size="feature">
+          <Card href={read.url} eyebrow={read.eyebrow} title={read.title} size="feature">
             {read.body && <p class="card-text"><Copy text={read.body} /></p>}
             {read.tags.length > 0 && (
               <div class="card-tags">
@@ -56,7 +56,10 @@ const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.starts
               ) : (
                 <span class="row-title">{project.name}</span>
               )}
-              {project.caseStudy && <a class="row-case" href={project.caseStudy}>{projects?.caseStudyLinkLabel || 'Case study →'}</a>}
+              <span class="row-side">
+                {project.dates && <span class="row-date">{project.dates}</span>}
+                {project.caseStudy && <a class="row-case" href={project.caseStudy}>{projects?.caseStudyLinkLabel || 'Case study →'}</a>}
+              </span>
             </div>
             {project.description && <p class="row-text"><Copy text={project.description} /></p>}
             {project.techTags.length > 0 && (
@@ -112,6 +115,22 @@ const caseStudies = (homepage?.longReads ?? []).filter((read) => read.url.starts
 
   a.row-title:hover {
     color: var(--link-hover);
+  }
+
+  .row-side {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-date {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    white-space: nowrap;
   }
 
   .row-case {

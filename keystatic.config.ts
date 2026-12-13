@@ -103,7 +103,6 @@ export default config({
         tagline: fields.text({ label: 'Eyebrow', description: 'Small line above the headline.' }),
         heroHeading: fields.text({ label: 'Headline' }),
         heroHighlight: fields.text({ label: 'Headline highlight', description: 'Second sentence, highlighted.' }),
-        bioText: fields.text({ label: 'Intro', multiline: true }),
         statusText: fields.text({ label: 'Status badge', description: 'Leave empty to hide.' }),
         heroLinks: fields.array(
           fields.object({
@@ -132,47 +131,15 @@ export default config({
           directory: 'public/images',
           publicPath: '/images/',
         }),
-        receiptsLabel: fields.text({ label: 'Receipts strip: label', description: 'e.g. RECEIPTS' }),
+        receiptsLabel: fields.text({ label: 'Proof: heading', description: 'Shown right after What I\'d bring.' }),
         receipts: fields.array(
           fields.object({
-            lead: fields.text({ label: 'Bold lead', description: 'Optional; shown in bold before the text.' }),
+            lead: fields.text({ label: 'Headline', description: 'The big line on the tile, e.g. 98%' }),
             text: fields.text({ label: 'Text', validation: { isRequired: true } }),
             url: fields.text({ label: 'URL' }),
+            wide: fields.checkbox({ label: 'Wide tile', description: 'Takes two columns on wide screens.', defaultValue: false }),
           }),
-          { label: 'Receipts strip', itemLabel: (props) => `${props.fields.lead.value} ${props.fields.text.value}`.trim() || 'New receipt' }
-        ),
-        climbHeading: fields.text({ label: 'Climb: heading' }),
-        climbKicker: fields.text({ label: 'Climb intro', multiline: true }),
-        climbFootnote: fields.text({ label: 'Climb: note under the levels' }),
-        climbShowLatest: fields.integer({
-          label: 'Climb: levels shown before expanding',
-          description: 'The most recent levels stay visible; the rest open with a button. 0 shows them all.',
-          defaultValue: 3,
-        }),
-        climbExpandLabel: fields.text({ label: 'Climb: expand button', description: 'The hidden level range is added after it, e.g. (LV 1–4).' }),
-        climbCollapseLabel: fields.text({ label: 'Climb: collapse button' }),
-        climb: fields.array(
-          fields.object({
-            dates: fields.text({ label: 'Dates', validation: { isRequired: true } }),
-            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
-            body: fields.text({ label: 'Body', multiline: true }),
-            linkLabel: fields.text({ label: 'Link label' }),
-            linkUrl: fields.text({ label: 'Link URL' }),
-          }),
-          {
-            label: 'Climb levels (first = LV 1)',
-            itemLabel: (props) => `${props.fields.dates.value}: ${props.fields.title.value}`,
-          }
-        ),
-        climbNext: fields.object(
-          {
-            label: fields.text({ label: 'Small label', description: 'Shown where the dates go, e.g. YOUR TEAM' }),
-            title: fields.text({ label: 'Title' }),
-            body: fields.text({ label: 'Body', multiline: true }),
-            linkLabel: fields.text({ label: 'Link label' }),
-            linkUrl: fields.text({ label: 'Link URL' }),
-          },
-          { label: 'Climb: next level' }
+          { label: 'Proof tiles', itemLabel: (props) => `${props.fields.lead.value} ${props.fields.text.value}`.trim() || 'New tile' }
         ),
         pillarsHeading: fields.text({ label: "What I'd bring: heading" }),
         pillars: fields.array(
@@ -188,13 +155,6 @@ export default config({
               defaultValue: 'primary',
             }),
             body: fields.text({ label: 'Body', multiline: true }),
-            chips: fields.array(
-              fields.object({
-                label: fields.text({ label: 'Label', validation: { isRequired: true } }),
-                url: fields.text({ label: 'URL' }),
-              }),
-              { label: 'Proof chips', itemLabel: (props) => props.fields.label.value || 'New chip' }
-            ),
           }),
           { label: "What I'd bring", itemLabel: (props) => props.fields.verb.value || 'New pillar' }
         ),
@@ -209,7 +169,6 @@ export default config({
               label: 'Tags',
               itemLabel: (props) => props.value || 'New tag',
             }),
-            featured: fields.checkbox({ label: 'Featured', defaultValue: false }),
           }),
           { label: 'Read the long version', itemLabel: (props) => props.fields.title.value || 'New card' }
         ),
@@ -233,6 +192,32 @@ export default config({
             url: fields.text({ label: 'URL' }),
           }),
           { label: 'Rooms I run', itemLabel: (props) => props.fields.name.value || 'New room' }
+        ),
+        climbHeading: fields.text({ label: 'Climb: heading' }),
+        climbKicker: fields.text({ label: 'Climb intro', multiline: true }),
+        climbFootnote: fields.text({ label: 'Climb: note under the levels' }),
+        climb: fields.array(
+          fields.object({
+            dates: fields.text({ label: 'Dates', validation: { isRequired: true } }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            linkLabel: fields.text({ label: 'Link label' }),
+            linkUrl: fields.text({ label: 'Link URL' }),
+          }),
+          {
+            label: 'Climb levels (first = LV 1)',
+            itemLabel: (props) => `${props.fields.dates.value}: ${props.fields.title.value}`,
+          }
+        ),
+        climbNext: fields.object(
+          {
+            label: fields.text({ label: 'Small label', description: 'Shown where the dates go, e.g. YOUR TEAM' }),
+            title: fields.text({ label: 'Title' }),
+            body: fields.text({ label: 'Body', multiline: true }),
+            linkLabel: fields.text({ label: 'Link label' }),
+            linkUrl: fields.text({ label: 'Link URL' }),
+          },
+          { label: 'Climb: next level' }
         ),
         content: fields.markdoc({ label: 'Content' }),
       },
@@ -276,12 +261,13 @@ export default config({
         metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
         intro: fields.text({ label: 'Intro', multiline: true }),
         caseStudyHeading: fields.text({ label: 'Case study: heading', description: 'The cards are the homepage long reads that link under /projects/.' }),
-        highlightsHeading: fields.text({ label: 'Highlights: heading', description: 'Featured projects.' }),
+        highlightsHeading: fields.text({ label: 'Highlights: heading', description: 'Projects with Highlight ticked, in list order.' }),
         restHeading: fields.text({ label: 'Everything else: heading' }),
         caseStudyLinkLabel: fields.text({ label: 'Case study link label', description: 'Shown on rows that have a case study, e.g. Case study →' }),
         items: fields.array(
           fields.object({
             name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            dates: fields.text({ label: 'Dates', description: 'When you worked on it, e.g. Apr–Aug 2026 or Mar 2026 → now' }),
             description: fields.text({ label: 'Description', multiline: true }),
             url: fields.url({ label: 'URL' }),
             techTags: fields.array(
@@ -290,7 +276,7 @@ export default config({
             ),
             proves: fields.text({
               label: 'What it proves',
-              description: 'Shown instead of the description on featured cards.',
+              description: 'Shown instead of the description on highlight cards.',
               multiline: true,
             }),
             chips: fields.array(fields.text({ label: 'Chip' }), {
@@ -304,8 +290,8 @@ export default config({
               publicPath: '/images/projects/',
             }),
             featured: fields.checkbox({
-              label: 'Featured',
-              description: 'Shown first on /projects, under Highlights.',
+              label: 'Highlight',
+              description: 'Shown first on /projects, under Highlights. Order follows this list.',
               defaultValue: false,
             }),
           }),

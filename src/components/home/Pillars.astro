@@ -1,7 +1,6 @@
 ---
 import Section from '../shared/Section.astro';
 import Card from '../shared/Card.astro';
-import Chip from '../shared/Chip.astro';
 import Copy from '../shared/Copy.astro';
 import { reader } from '../../lib/reader';
 
@@ -16,11 +15,6 @@ const pillars = homepage?.pillars ?? [];
         <Card>
           <span class:list={['pillar-verb', `pillar-verb--${pillar.color}`]}>{pillar.verb}</span>
           {pillar.body && <p class="card-text"><Copy text={pillar.body} /></p>}
-          {pillar.chips.length > 0 && (
-            <div class="card-tags">
-              {pillar.chips.map((chip) => <Chip label={chip.label} href={chip.url || null} />)}
-            </div>
-          )}
         </Card>
       ))}
     </div>

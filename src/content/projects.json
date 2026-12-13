@@ -8,6 +8,7 @@
   "items": [
     {
       "name": "Iris",
+      "dates": "May–Aug 2026",
       "description": "Iris turns photos of whiteboard to-do lists into Markdown checklists, appended to a per-day file in your vault.",
       "url": "https://github.com/TekGadgt/Iris",
       "techTags": [
@@ -26,6 +27,7 @@
     },
     {
       "name": "Leagues Relic Picker",
+      "dates": "Nov 2025 – Aug 2026",
       "description": "OSRS Leagues relic planning tool.",
       "url": "https://relics.runetools.lol/",
       "techTags": [
@@ -40,6 +42,7 @@
     },
     {
       "name": "Agent lab",
+      "dates": "Sep–Oct 2026",
       "description": "Experiments in letting agents do more, in their own GitHub org.",
       "url": "https://github.com/TekGadgt-Org",
       "techTags": [
@@ -55,6 +58,7 @@
     },
     {
       "name": "A shooter on a hologram",
+      "dates": "Apr 2025 – Feb 2026",
       "description": "Doom-inspired multiplayer FPS in the browser.",
       "url": "https://web-fps-game.onrender.com/",
       "techTags": [
@@ -71,6 +75,7 @@
     },
     {
       "name": "Advent of Code 2026",
+      "dates": "Dec 2026",
       "description": "Solving Advent of Code in Rust, as a Laravel for Rust app, with a lesson for each day on the algorithm and the Rust behind it. A static Astro site publishes the answers and lessons, never the puzzle inputs.",
       "url": "https://tekgadgt.github.io/AoC-2026/",
       "techTags": [
@@ -82,6 +87,7 @@
     },
     {
       "name": "YOLOharness",
+      "dates": "Sep–Oct 2026",
       "description": "A container-first CLI for running an AI coding agent inside a bounded, disposable Docker workspace.",
       "url": "https://github.com/TekGadgt-Org/YOLOharness",
       "techTags": [
@@ -94,6 +100,7 @@
     },
     {
       "name": "yfere",
+      "dates": "Oct 2026",
       "description": "An offline-first decision and policy core for multi-agent AI systems.",
       "url": "https://github.com/TekGadgt-Org/yfere",
       "techTags": [
@@ -107,6 +114,7 @@
     },
     {
       "name": "cssdaily.dev",
+      "dates": "Mar 2026 → now",
       "description": "Interactive daily CSS challenges with a live editor and Tailwind variant.",
       "url": "https://cssdaily.dev",
       "techTags": [
@@ -124,8 +132,9 @@
       "caseStudy": "/projects/css-daily/"
     },
     {
-      "name": "Job Application Pipeline",
-      "description": "Discovers listings from ATS feeds, RSS, and manual URLs, then applies deterministic blocklists and deduplication before spending agent tokens. I used it for a few months. It was far more than the job needed, and a Hermes cron replaced it, but it shaped how I build.",
+      "name": "Job search triage",
+      "dates": "Jul–Sep 2026",
+      "description": "Ranked job listings for me to read. It never applied to anything or contacted anyone: I filled out and sent every application myself. Cheap deterministic filters (dedupe, blocklists) ran before any agent tokens were spent. I used it for a few months. It was far more than the job needed, and a Hermes cron replaced it, but it shaped how I build.",
       "url": "https://github.com/TekGadgt/Job-Application-Pipeline",
       "techTags": [
         "Python",
@@ -137,6 +146,7 @@
     },
     {
       "name": "Muse",
+      "dates": "Apr–Aug 2026",
       "description": "Obsidian plugin that generates blog topic ideas from your GitHub profile using AI.",
       "url": "https://github.com/TekGadgt/muse",
       "techTags": [
@@ -149,6 +159,7 @@
     },
     {
       "name": "Conclave Chat",
+      "dates": "Feb–Apr 2026",
       "description": "Self-hosted real-time chat with voice via LiveKit and federated identity via ATProto (soon).",
       "url": "https://github.com/TekGadgt/Conclave-Chat",
       "techTags": [
@@ -161,7 +172,8 @@
     },
     {
       "name": "Pantry Party",
-      "description": "Collaborative recipe generator — pool ingredients with friends and get AI-suggested meals.",
+      "dates": "Nov 2025",
+      "description": "Collaborative recipe generator: pool ingredients with friends and get AI-suggested meals.",
       "url": "https://github.com/TekGadgt/pantry-party",
       "techTags": [
         "Astro",
@@ -175,6 +187,7 @@
     },
     {
       "name": "Github Daily Digest",
+      "dates": "Apr–Jul 2026",
       "description": "A zero-dependency GitHub Action that posts your daily GitHub activity to a Discord channel via webhook. ",
       "url": "https://github.com/TekGadgt/github_daily_digest",
       "techTags": [
@@ -186,6 +199,7 @@
     },
     {
       "name": "QuickLinks",
+      "dates": "Apr 2026",
       "description": "Firefox new tab replacement: searchable quick links dashboard with keyboard navigation and smart tagging.",
       "url": "https://github.com/TekGadgt/QuickLinks",
       "techTags": [
@@ -197,6 +211,7 @@
     },
     {
       "name": "BuildBeat",
+      "dates": "Mar 2026",
       "description": "AI-powered prompts and a public showcase to keep builder communities engaged between events.",
       "url": "https://github.com/TekGadgt/BuildBeat",
       "techTags": [
@@ -207,6 +222,7 @@
     },
     {
       "name": "ryanmcgovern.dev/tekgadgt.dev",
+      "dates": "Mar 2026 → now",
       "description": "Personal portfolio and developer site. Built with Astro and managed through Keystatic CMS.",
       "url": "https://github.com/TekGadgt/tekgadgt.dev",
       "techTags": [
