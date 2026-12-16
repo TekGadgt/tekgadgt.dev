@@ -37,7 +37,7 @@ rules:
       Do everything code can do before a model sees it, then send each step to
       the cheapest model that can handle it. Tests shouldn't spend tokens
       either.
-    where: My job application pipeline
+    where: My job search triage
     url: https://github.com/TekGadgt/Job-Application-Pipeline
   - title: Model output is untrusted input
     text: >-
@@ -62,8 +62,8 @@ mapSummaryTitle: The short version
 mapSummary: >-
   The agent is in the middle. It works in its own folder, uses my model
   subscriptions, and publishes to its own GitHub org. It can't become me, can't
-  see other services, can't push to my repos, and nothing on the server faces
-  the internet.
+  read other services' files, can't push to my repos, and nothing on the server
+  faces the internet.
 mapRegions:
   agent:
     name: The agent
@@ -71,8 +71,7 @@ mapRegions:
     access: Its own user, no sudo
     text: >-
       Runs on my server as its own service user, without sudo, so it can't
-      become me or reach into other services. I'm testing T3 and herdr to
-      replace Hermes here.
+      become me or reach into other services. T3 Code is the harness.
   workspace:
     name: Its workspace
     label: WORK|SPACE
@@ -92,31 +91,33 @@ mapRegions:
     label: OTHER|SERVICES
     access: 'Agent access: none'
     text: >-
-      Notes sync, a design tool, monitoring and a database each run as their own
-      user. The agent can't read their files or credentials.
+      Notes sync, monitoring and a database each run as their own user. The
+      agent can't read their files or credentials. Like any user on the server,
+      it can reach their local ports.
   notesVault:
     name: Notes vault
     label: NOTES|VAULT
     access: 'Gate: a group I grant'
     text: >-
-      My notes vault is shared through a group. The agent can read and write it
-      only while I keep its user in that group. The vault's login stays with the
-      sync service.
+      My notes vault is shared through a group. I plan projects there with the
+      agent, so it can read and write the vault, but only while I keep its user
+      in that group. The vault's login stays with the sync service.
   modelLogins:
     name: Model logins
     label: MODEL|LOGINS
     access: Subscription logins
     text: >-
       Agent work runs on my Claude and Codex subscriptions, not metered API
-      keys. Production apps like CSS Daily get their own keys, so their spend is
-      attributable.
+      keys. On the server, my Claude account's connectors to mail, calendar and
+      files are switched off. Production apps like CSS Daily get their own keys,
+      so their spend is attributable.
   agentGithub:
     name: The agent's GitHub
     label: AGENT|GITHUB
     access: 'Agent access: publish to its org'
     text: >-
-      Since Sep 1 the agent has its own GitHub account and org. Anything there
-      may be fully AI-generated.
+      Since Sep 1 the agent has its own GitHub account, org and key. Anything
+      there may be fully AI-generated.
   myRepos:
     name: My repos
     label: MY|REPOS
@@ -129,13 +130,16 @@ mapRegions:
     label: TAILNET
     access: My door, not the internet’s
     text: >-
-      I reach the server only over my private Tailscale network. The dashboards
-      it serves are tailnet-only.
+      I reach the server only over my private Tailscale network, and everything
+      it serves is tailnet-only. Root decides what the tailnet sees; the agent's
+      user can't change that.
   internet:
     name: The internet
     label: INTERNET
-    access: Blocked
-    text: Every public port is closed. I checked from outside on Dec 4, 2026.
+    access: 'Incoming: blocked'
+    text: >-
+      Every public port is closed. I checked from outside on Dec 16, 2026. The
+      agent can still reach out to the web for packages and docs.
 dayToDayHeading: Day to day
 historySection:
   heading: How I got here
@@ -197,8 +201,10 @@ history:
       decide its architecture.
   - version: v0.11
     date: Dec 2026
-    tag: nerf
-    text: Retiring Hermes. Testing T3 and herdr as replacements.
+    tag: new
+    text: >-
+      Retired Hermes. T3 Code now runs my remote agents, as their own user with
+      no sudo.
 labSection:
   heading: Agent lab
   kicker: Where I try letting agents do more. Labeled honestly.
@@ -280,8 +286,8 @@ sessionZeroQuestions:
 toolsHeading: Tools, and how this page was made
 tools: >-
   **Tools:** Claude and Claude Code most days, plus ChatGPT and Codex. For my
-  remote agents, I'm testing T3 and herdr as the harness. I don't currently use
-  AI image generation tools.
+  remote agents, T3 Code is the harness. I don't currently use AI image
+  generation tools.
 
 
   AI helps draft a lot of what I publish, including copy on this site. I review

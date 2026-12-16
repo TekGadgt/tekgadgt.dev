@@ -6,8 +6,9 @@
       "name": "Development",
       "items": [
         {
-          "name": "T3 Codes & Herdr",
-          "description": "Agent Tooling (Currently Testing)"
+          "name": "T3 Code",
+          "description": "Agent harness for my local and remote agents",
+          "url": "https://t3.codes"
         },
         {
           "name": "Ghostty",
