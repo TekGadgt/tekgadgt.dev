@@ -53,12 +53,11 @@ const ROWS = [
   '.SSSSSSSSSAAAAAAAAAAAGGGGGRRR.',
   '..SSSSSSSSAAAAAAAAAAAGGGGGRRR.',
   '...VVVVVVVAAAAAAAAAAAGGGGGRRR.',
-  '...VVVVVVVAAAAAAAAAA..GGGGRR..',
-  '....VVVVV.TTTTTTTT.....GG.....',
-  '..........TTTTTTTT............',
-  '..........TTTTTTTIIIIIII......',
-  '...........TTTTTTIIIIIII......',
-  '.................IIIIII.......',
+  '...VVVVVVVAAAAAAAAAAIIGGGGRR..',
+  '....VVVVV.TTTTTTT.IIIIIIGG....',
+  '..........TTTTTTT.IIIIII......',
+  '..........TTTTTTT.IIIIIII.....',
+  '...........TTTTTT..IIIII......',
   '..............................',
 ];
 const CELL = 20;
@@ -75,14 +74,16 @@ const STYLE: Record<string, { field: keyof RegionText; fill: string; fog?: boole
   G: { field: 'agentGithub', fill: '#9ddcff' },
   R: { field: 'myRepos', fill: '#1FA85B' },
   T: { field: 'tailnet', fill: '#e2dccf' },
-  I: { field: 'internet', fill: 'url(#reach-fog)', fog: true },
+  I: { field: 'internet', fill: '#d9ccff' },
 };
 const REGIONS: Record<string, Region> = Object.fromEntries(
   Object.entries(STYLE).map(([key, style]) => [key, { ...regions[style.field], fill: style.fill, fog: style.fog }])
 );
-// Borders between these pairs are hard limits; the gate is a door a human controls
-const WALLS = new Set(['AS', 'WY', 'GR', 'IT', 'AY']);
+// Borders between these pairs are hard limits; the gate is a door a human controls;
+// a one-way border lets traffic out but not back in
+const WALLS = new Set(['AS', 'WY', 'GR', 'AY']);
 const GATES = new Set(['AV']);
+const ONE_WAY = new Set(['AI']);
 
 const pair = (a: string, b: string) => [a, b].sort().join('');
 const at = (r: number, c: number) => ROWS[r]?.[c] ?? '.';
@@ -92,11 +93,11 @@ ROWS.forEach((row, r) => [...row].forEach((ch, c) => {
   if (ch !== '.') (cells[ch] ??= []).push([r, c]);
 }));
 
-type Kind = 'coast' | 'wall' | 'gate' | 'open';
+type Kind = 'coast' | 'wall' | 'gate' | 'oneway' | 'open';
 const kindOf = (a: string, b: string): Kind => {
   if (a === '.' || b === '.') return 'coast';
   const p = pair(a, b);
-  return WALLS.has(p) ? 'wall' : GATES.has(p) ? 'gate' : 'open';
+  return WALLS.has(p) ? 'wall' : GATES.has(p) ? 'gate' : ONE_WAY.has(p) ? 'oneway' : 'open';
 };
 const segments: { x1: number; y1: number; x2: number; y2: number; kind: Kind }[] = [];
 for (let r = -1; r < ROWS.length; r++) {
@@ -166,6 +167,7 @@ const labels = Object.entries(REGIONS).map(([key, region]) => {
     <ul class="map-key" aria-label="Map key">
       <li><span class="key-wall"></span>Hard limit</li>
       <li><span class="key-gate"></span>Gate: I decide</li>
+      <li><span class="key-oneway"></span>One-way: out, not in</li>
       <li><span class="key-fog"></span>Fog: walled off</li>
     </ul>
   </div>
@@ -276,6 +278,12 @@ const labels = Object.entries(REGIONS).map(([key, region]) => {
     stroke-dasharray: 6 5;
   }
 
+  .edge--oneway {
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 8;
+  }
+
   .edge--open {
     stroke-width: 1.5;
     stroke-dasharray: 3 3;
@@ -347,6 +355,12 @@ const labels = Object.entries(REGIONS).map(([key, region]) => {
 
   .key-gate {
     border-top-style: dashed;
+  }
+
+  .key-oneway {
+    width: 1.6rem;
+    height: 0;
+    border-top: 5px dotted var(--text);
   }
 
   .key-fog {

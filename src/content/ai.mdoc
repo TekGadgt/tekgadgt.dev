@@ -62,8 +62,8 @@ mapSummaryTitle: The short version
 mapSummary: >-
   The agent is in the middle. It works in its own folder, uses my model
   subscriptions, and publishes to its own GitHub org. It can't become me, can't
-  read other services' files, can't push to my repos, and nothing on the server
-  faces the internet.
+  read other services' files, and can't push to my repos. It can reach out to
+  the web, but nothing on the server faces the internet.
 mapRegions:
   agent:
     name: The agent
@@ -128,18 +128,21 @@ mapRegions:
   tailnet:
     name: Tailnet
     label: TAILNET
-    access: My door, not the internet’s
+    access: A bridge, not a filter
     text: >-
-      I reach the server only over my private Tailscale network, and everything
-      it serves is tailnet-only. Root decides what the tailnet sees; the agent's
-      user can't change that.
+      My private Tailscale network bridges my own machines to the server. It's
+      how I reach the agent's sessions and dev servers, and everything the
+      server serves is tailnet-only. The agent's web traffic doesn't go through
+      it. Root decides what the tailnet sees; the agent's user can't change
+      that.
   internet:
     name: The internet
     label: INTERNET
-    access: 'Incoming: blocked'
+    access: 'Out: open. In: blocked'
     text: >-
-      Every public port is closed. I checked from outside on Dec 16, 2026. The
-      agent can still reach out to the web for packages and docs.
+      The agent reaches the web directly for packages, docs and APIs. Nothing
+      comes back in: every public port is closed. I checked from outside on Dec
+      16, 2026.
 dayToDayHeading: Day to day
 historySection:
   heading: How I got here
